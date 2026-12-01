@@ -103,6 +103,7 @@ export default function contacts() {
           firstName={contact.firstName}
           email={contact.email}
           onDelete={removeContact}
+          onClick={() => router.push(`/dashboard/chats/conversation/${contact.id}`)}
         />
       ))}
     </main>
