@@ -28,6 +28,27 @@ export default function contacts() {
     );
   };
 
+  const openConversation = async (contactId: number) => {
+    try {
+      const response = await fetch(
+        `http://localhost:9000/chat/conversations/${contactId}`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Could not open conversation");
+      }
+
+      const conversation: { id: number } = await response.json();
+      router.push(`/dashboard/chats/conversation/${conversation.id}`);
+    } catch (error) {
+      console.error("Could not open conversation:", error);
+    }
+  };
+
   useEffect(() => {
     const checkAuth = async () => {
       try {
@@ -100,10 +121,11 @@ export default function contacts() {
       {contacts.map((contact) => (
         <Contact
           key={contact.id}
+          id={contact.id}
           firstName={contact.firstName}
           email={contact.email}
           onDelete={removeContact}
-          onClick={() => router.push(`/dashboard/chats/conversation/${contact.id}`)}
+          onClick={() => openConversation(contact.id)}
         />
       ))}
     </main>

@@ -1,11 +1,12 @@
 type ContactProps = {
+  id: number;
   firstName: string;
   email: string;
-    onDelete: (email: string) => void;
-    onClick: () => void;
+  onDelete: (email: string) => void;
+  onClick: () => void;
 };
 
-export default function Contact({ firstName, email, onDelete, onClick }: ContactProps) {
+export default function Contact({ id, firstName, email, onDelete, onClick }: ContactProps) {
   const handleDelete = async (email: string) => {
     try {
       const response = await fetch(
@@ -23,7 +24,7 @@ export default function Contact({ firstName, email, onDelete, onClick }: Contact
       const data = await response.text();
 
       if (response.ok) {
-        onDelete(email)
+        onDelete(email);
         console.log(email + " deleted");
         console.log(data);
       } else {
@@ -34,7 +35,7 @@ export default function Contact({ firstName, email, onDelete, onClick }: Contact
     }
   };
   return (
-    <main onClick={onClick}>
+    <main onClick={onClick} data-contact-id={id}>
       <div className="bg-blue-500 cursor-pointer hover:bg-blue-50 mx-auto mt-4 flex w-full max-w-xs items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition-all duration-200 hover:border-blue-300 hover:shadow-md">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
           {firstName.charAt(0).toUpperCase()}
@@ -47,7 +48,10 @@ export default function Contact({ firstName, email, onDelete, onClick }: Contact
           <p className="truncate text-xs text-gray-500">{email}</p>
         </div>
         <button
-          onClick={() => handleDelete(email)}
+          onClick={(event) => {
+            event.stopPropagation();
+            void handleDelete(email);
+          }}
           className="shrink-0 rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-100 hover:text-red-600"
           title="Delete contact"
         >

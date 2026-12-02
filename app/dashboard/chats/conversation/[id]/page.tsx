@@ -1,4 +1,5 @@
-"use client";
+import { Suspense } from "react";
+import ConversationClient from "./ConversationClient";
 
 type Props = {
     params: Promise<{
@@ -6,15 +7,18 @@ type Props = {
     }>;
 };
 
-export default async function ConversationPage({ params }: Props) {
-
-    const { id } = await params;
-
+export default function ConversationPage({ params }: Props) {
     return (
-        <div>
-            <h1>Conversation ID: {id}</h1>
-        </div>
+        <Suspense fallback={<div>Loading conversation...</div>}>
+            <ConversationContent params={params} />
+        </Suspense>
     );
 }
 
-export const instant = false;
+async function ConversationContent({ params }: Props) {
+    const { id } = await params;
+
+    return (
+        <ConversationClient conversationId={id} />
+    );
+}
