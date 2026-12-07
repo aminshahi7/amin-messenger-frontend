@@ -20,7 +20,7 @@ export default function Signup(){
             password: data.get("password"),
         };
 
-        const response = await fetch("https://amin-messenger-backend-1-0.onrender.com/api/signup", {
+        const response = await fetch("https://amin-messenger-backend-1-0-1.onrender.com//api/signup", {
             method: "POST",
             headers: {
                 "Content-Type" : "application/json"
