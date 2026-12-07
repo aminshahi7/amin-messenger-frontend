@@ -63,13 +63,13 @@ export default function ConversationClient({ conversationId }: Props) {
 
         void Promise.all([
           fetch(
-            `http://localhost:9000/chat/conversations/${conversationId}/messages`,
+            `https://amin-messenger-backend-1-0.onrender.com/chat/conversations/${conversationId}/messages`,
             { credentials: "include" },
           ).then(async (response) => {
             if (!response.ok) throw new Error("Nachrichten konnten nicht geladen werden.");
             return response.json() as Promise<ChatMessage[]>;
           }),
-          fetch("http://localhost:9000/dashboard", { credentials: "include" })
+          fetch("https://amin-messenger-backend-1-0.onrender.com/dashboard", { credentials: "include" })
             .then(async (response) => {
               if (!response.ok) throw new Error("Benutzerprofil konnte nicht geladen werden.");
               return response.json() as Promise<{ email: string }>;

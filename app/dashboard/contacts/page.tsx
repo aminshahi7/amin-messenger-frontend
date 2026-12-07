@@ -31,7 +31,7 @@ export default function contacts() {
   const openConversation = async (contactId: number) => {
     try {
       const response = await fetch(
-        `http://localhost:9000/chat/conversations/${contactId}`,
+        `https://amin-messenger-backend-1-0.onrender.com/chat/conversations/${contactId}`,
         {
           method: "POST",
           credentials: "include",
@@ -52,7 +52,7 @@ export default function contacts() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch("http://localhost:9000/auth/check", {
+        const response = await fetch("https://amin-messenger-backend-1-0.onrender.com/auth/check", {
           method: "GET",
           credentials: "include",
         });
@@ -75,7 +75,7 @@ export default function contacts() {
     const getContacts = async () => {
       try {
         const response = await fetch(
-          "http://localhost:9000/dashboard/contacts",
+          "https://amin-messenger-backend-1-0.onrender.com/dashboard/contacts",
           {
             method: "GET",
             headers: {

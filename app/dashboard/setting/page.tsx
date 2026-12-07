@@ -9,7 +9,7 @@ export default function setting() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch("http://localhost:9000/auth/check", {
+        const response = await fetch("https://amin-messenger-backend-1-0.onrender.com/auth/check", {
           method: "GET",
           credentials: "include",
         });

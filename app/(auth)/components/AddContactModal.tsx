@@ -18,7 +18,7 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
     event.preventDefault();
     try {
       const Response = await fetch(
-        "http://localhost:9000/dashboard/add-contact",
+        "https://amin-messenger-backend-1-0.onrender.com/dashboard/add-contact",
         {
           method: "POST",
           headers: {
