@@ -23,7 +23,7 @@ export default function ChatsPage() {
 
     const loadConversations = async () => {
       try {
-        const authResponse = await fetch("https://amin-messenger-backend-1-0-1.onrender.com//auth/check", {
+        const authResponse = await fetch("https://amin-messenger-backend-1-0-1.onrender.com/auth/check", {
           method: "GET",
           credentials: "include",
         });
