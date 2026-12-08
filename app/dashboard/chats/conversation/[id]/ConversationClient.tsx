@@ -39,7 +39,7 @@ export default function ConversationClient({ conversationId }: Props) {
   useEffect(() => {
     let active = true;
     const client = new Client({
-      brokerURL: "ws://localhost:9000/ws",
+      brokerURL: "wss://amin-messenger-backend-1-1.onrender.com/ws",
       reconnectDelay: 5000,
       onConnect: () => {
         if (!active) return;
