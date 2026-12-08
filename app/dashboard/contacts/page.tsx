@@ -31,7 +31,7 @@ export default function contacts() {
   const openConversation = async (contactId: number) => {
     try {
       const response = await fetch(
-        `https://amin-messenger-backend-1-1.onrender.com//chat/conversations/${contactId}`,
+        `https://amin-messenger-backend-1-1.onrender.com/chat/conversations/${contactId}`,
         {
           method: "POST",
           credentials: "include",
