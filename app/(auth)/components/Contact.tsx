@@ -10,7 +10,7 @@ export default function Contact({ id, firstName, email, onDelete, onClick }: Con
   const handleDelete = async (email: string) => {
     try {
       const response = await fetch(
-        "https://amin-messenger-backend-1-0-1.onrender.com/dashboard/delete-contact",
+        "https://amin-messenger-backend-1-1.onrender.com/dashboard/delete-contact",
         {
           method: "DELETE",
           headers: {

@@ -20,7 +20,7 @@ export default function profile() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch("https://amin-messenger-backend-1-0-1.onrender.com/auth/check", {
+        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/auth/check", {
           method: "GET",
           credentials: "include",
         });
@@ -40,7 +40,7 @@ export default function profile() {
 
     const getUser = async () => {
       try {
-        const response = await fetch("https://amin-messenger-backend-1-0-1.onrender.com/dashboard", {
+        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/dashboard", {
           method: "GET",
           credentials: "include",
         });
@@ -82,7 +82,7 @@ export default function profile() {
     if (!user) return;
 
     try {
-      const response = await fetch("https://amin-messenger-backend-1-0-1.onrender.com/dashboard", {
+      const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/dashboard", {
         method: "PUT",
         credentials: "include",
         headers: {

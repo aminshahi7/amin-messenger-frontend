@@ -9,7 +9,7 @@ export default function Dashboard() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const response = await fetch("https://amin-messenger-backend-1-0-1.onrender.com/auth/check", {
+        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/auth/check", {
           method: "GET",
           credentials: "include",
         });
