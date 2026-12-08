@@ -33,7 +33,7 @@ export default function ChatsPage() {
           return;
         }
 
-        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com//chat/conversations", {
+        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/chat/conversations", {
           method: "GET",
           credentials: "include",
         });
