@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 interface User {
   id: number;
@@ -104,11 +105,7 @@ export default function profile() {
   };
 
   if (loading) {
-    return (
-      <main className="mt-10 flex justify-center">
-        <LoadingSpinner label="Profil wird geladen …" />
-      </main>
-    );
+    return <LoadingOverlay label="Profil wird geladen …" />;
   }
 
   if (!user) {
@@ -116,6 +113,7 @@ export default function profile() {
   }
 
   return (
+    <>
     <main>
       <div className="max-w-lg mx-auto mt-10 p-6 bg-white rounded-2xl shadow-md">
         <h2 className="text-2xl font-bold text-gray-800 mb-6">Profile</h2>
@@ -196,5 +194,7 @@ export default function profile() {
         </form>
       </div>
     </main>
+    {isSaving && <LoadingOverlay label="Profil wird gespeichert …" />}
+    </>
   );
 }

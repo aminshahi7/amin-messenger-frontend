@@ -10,7 +10,7 @@ import AddContactModal from "@/app/(auth)/components/AddContactModal";
 import Contact from "@/app/(auth)/components/Contact";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 export default function contacts() {
   const [isOpen, setIsOpen] = useState(false);
@@ -143,9 +143,10 @@ export default function contacts() {
       )}
 
       {(isCheckingAuth || isLoadingContacts) && (
-        <div className="flex justify-center py-8">
-          <LoadingSpinner label="Kontakte werden geladen …" />
-        </div>
+        <LoadingOverlay label="Kontakte werden geladen …" />
+      )}
+      {openingConversationId !== null && (
+        <LoadingOverlay label="Chat wird geöffnet …" />
       )}
 
       {!isCheckingAuth && !isLoadingContacts && contacts.map((contact) => (

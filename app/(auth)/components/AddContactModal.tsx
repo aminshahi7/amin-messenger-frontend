@@ -1,11 +1,6 @@
 import { useState } from "react";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
-
-type ContactType = {
-  id: number;
-  firstName: string;
-  email: string;
-};
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 type Props = {
   onClose: () => void;
@@ -42,15 +37,13 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
       }
     } catch (error) {
       console.log("Fehler:", error);
-    }
-
-    console.log(event);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
+    <>
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
         <button onClick={onClose} className="absolute right-4 top-4">
@@ -90,5 +83,7 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
         </form>
       </div>
     </div>
+    {isSubmitting && <LoadingOverlay label="Kontakt wird hinzugefügt …" />}
+    </>
   );
 }

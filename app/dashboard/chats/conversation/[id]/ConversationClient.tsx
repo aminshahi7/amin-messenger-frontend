@@ -2,7 +2,7 @@
 
 import { Client, IMessage } from "@stomp/stompjs";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 type ChatMessage = {
   id: number;
@@ -144,6 +144,7 @@ export default function ConversationClient({ conversationId }: Props) {
   };
 
   return (
+    <>
     <main className="mx-auto flex h-[calc(100vh-5rem)] w-full max-w-3xl flex-col p-4">
       <header className="border-b border-gray-200 pb-3">
         <h1 className="text-xl font-semibold text-gray-900">Chat</h1>
@@ -157,11 +158,6 @@ export default function ConversationClient({ conversationId }: Props) {
         aria-label="Nachrichten"
         className="flex-1 space-y-3 overflow-y-auto py-4"
       >
-        {loading && (
-          <div className="flex justify-center py-8">
-            <LoadingSpinner label="Nachrichten werden geladen …" />
-          </div>
-        )}
         {!loading && messages.length === 0 && (
           <p className="text-center text-sm text-gray-500">
             Noch keine Nachrichten. Schreib die erste Nachricht.
@@ -210,6 +206,8 @@ export default function ConversationClient({ conversationId }: Props) {
         </button>
       </form>
     </main>
+    {loading && <LoadingOverlay label="Nachrichten werden geladen …" />}
+    </>
   );
 }
 

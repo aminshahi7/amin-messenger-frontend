@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 
 export default function Signup(){
@@ -56,6 +57,7 @@ export default function Signup(){
     return(
 
         <main>
+          {isLoading && <LoadingOverlay label="Registrierung wird verarbeitet …" />}
           <div className="flex m-10 min-h-screen items-center justify-center  bg-green-200 px-4">
 
             <form

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 export default function setting() {
   const router = useRouter();
@@ -39,11 +39,7 @@ export default function setting() {
   }, [router]);
 
   if (loading) {
-    return (
-      <main className="flex justify-center py-10">
-        <LoadingSpinner label="Einstellungen werden geladen …" />
-      </main>
-    );
+    return <LoadingOverlay label="Einstellungen werden geladen …" />;
   }
 
   return (

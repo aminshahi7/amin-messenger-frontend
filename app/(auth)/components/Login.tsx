@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 export default function Login() {
   const router = useRouter();
@@ -54,6 +55,7 @@ export default function Login() {
 
   return (
     <main>
+      {isLoading && <LoadingOverlay label="Login wird verarbeitet …" />}
       <div className="flex m-15items-center justify-center  bg-green-200 px-4">
         <form
           onSubmit={onSubmit}

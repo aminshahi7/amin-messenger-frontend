@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import LoadingSpinner from "@/app/components/LoadingSpinner";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 type ConversationSummary = {
   id: number;
@@ -69,11 +69,7 @@ export default function ChatsPage() {
   return (
     <main className="mx-auto w-full max-w-3xl p-4">
       <h1 className="mb-4 text-2xl font-semibold text-gray-900">Chats</h1>
-      {loading && (
-        <div className="flex justify-center py-8">
-          <LoadingSpinner label="Chats werden geladen …" />
-        </div>
-      )}
+      {loading && <LoadingOverlay label="Chats werden geladen …" />}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {!loading && !error && conversations.length === 0 && (
         <p className="text-sm text-gray-500">Noch keine Chats vorhanden.</p>

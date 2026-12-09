@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 type ContactProps = {
   id: number;
@@ -46,6 +47,7 @@ export default function Contact({ id, firstName, email, isOpening, onDelete, onC
     }
   };
   return (
+    <>
     <main onClick={onClick} data-contact-id={id}>
       <div className="bg-blue-500 cursor-pointer hover:bg-blue-50 mx-auto mt-4 flex w-full max-w-xs items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition-all duration-200 hover:border-blue-300 hover:shadow-md">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
@@ -100,5 +102,7 @@ export default function Contact({ id, firstName, email, isOpening, onDelete, onC
         </button>
       </div>
     </main>
+    {isDeleting && <LoadingOverlay label="Kontakt wird gelöscht …" />}
+    </>
   );
 }
