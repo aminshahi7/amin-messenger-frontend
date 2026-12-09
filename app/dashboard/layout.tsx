@@ -1,3 +1,4 @@
+import "../(auth)/globals.css";
 import DashboardNav from "../(auth)/components/DashboardNav";
 
 export default function RootLayout({
