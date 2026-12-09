@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import LoadingSpinner from "@/app/components/LoadingSpinner";
 
 interface User {
   id: number;
@@ -14,32 +15,25 @@ interface User {
 export default function profile() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const router = useRouter();
 
   useEffect(() => {
-    const checkAuth = async () => {
+    let active = true;
+
+    const getUser = async () => {
       try {
-        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/auth/check", {
+        const authResponse = await fetch("https://amin-messenger-backend-1-1.onrender.com/auth/check", {
           method: "GET",
           credentials: "include",
         });
 
-        if (response.ok) {
-          return;
-        } else {
+        if (!authResponse.ok) {
           router.replace("/login");
+          return;
         }
-      } catch (error) {
-        console.log("Authentication error:", error);
-        router.replace("/login");
-      }
-    };
 
-    checkAuth();
-
-    const getUser = async () => {
-      try {
         const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/dashboard", {
           method: "GET",
           credentials: "include",
@@ -50,16 +44,21 @@ export default function profile() {
         }
 
         const data: User = await response.json();
-        setUser(data);
+        if (active) setUser(data);
       } catch (error) {
         console.error(error);
+        router.replace("/login");
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    getUser();
-  }, []);
+    void getUser();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   // Input-Felder aktualisieren
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,6 +80,7 @@ export default function profile() {
 
     if (!user) return;
 
+    setIsSaving(true);
     try {
       const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/dashboard", {
         method: "PUT",
@@ -98,11 +98,17 @@ export default function profile() {
       alert("Profile erfolgreich aktualisiert!");
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
   if (loading) {
-    return <p className="text-center mt-10">Loading...</p>;
+    return (
+      <main className="mt-10 flex justify-center">
+        <LoadingSpinner label="Profil wird geladen …" />
+      </main>
+    );
   }
 
   if (!user) {
@@ -173,9 +179,19 @@ export default function profile() {
 
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition duration-200"
+            disabled={isSaving}
+            aria-busy={isSaving}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-3 font-semibold text-white transition duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            Save Changes
+            {isSaving ? (
+              <LoadingSpinner
+                label="Profil wird gespeichert"
+                size="sm"
+                compact
+                className="text-white"
+              />
+            ) : null}
+            {isSaving ? "Speichern …" : "Save Changes"}
           </button>
         </form>
       </div>

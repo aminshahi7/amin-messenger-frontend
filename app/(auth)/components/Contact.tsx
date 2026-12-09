@@ -1,13 +1,22 @@
+import { useState } from "react";
+import LoadingSpinner from "@/app/components/LoadingSpinner";
+
 type ContactProps = {
   id: number;
   firstName: string;
   email: string;
+  isOpening: boolean;
   onDelete: (email: string) => void;
   onClick: () => void;
 };
 
-export default function Contact({ id, firstName, email, onDelete, onClick }: ContactProps) {
+export default function Contact({ id, firstName, email, isOpening, onDelete, onClick }: ContactProps) {
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const handleDelete = async (email: string) => {
+    if (isDeleting) return;
+
+    setIsDeleting(true);
     try {
       const response = await fetch(
         "https://amin-messenger-backend-1-1.onrender.com/dashboard/delete-contact",
@@ -32,6 +41,8 @@ export default function Contact({ id, firstName, email, onDelete, onClick }: Con
       }
     } catch (error) {
       console.error("Error deleting contact:", error);
+    } finally {
+      setIsDeleting(false);
     }
   };
   return (
@@ -46,29 +57,46 @@ export default function Contact({ id, firstName, email, onDelete, onClick }: Con
             {firstName}
           </h2>
           <p className="truncate text-xs text-gray-500">{email}</p>
+          {isOpening && (
+            <LoadingSpinner
+              label="Chat wird geöffnet"
+              size="sm"
+              className="mt-2 text-gray-500"
+            />
+          )}
         </div>
         <button
+          disabled={isDeleting}
           onClick={(event) => {
             event.stopPropagation();
             void handleDelete(email);
           }}
-          className="shrink-0 rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-100 hover:text-red-600"
-          title="Delete contact"
+          className="shrink-0 rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed"
+          title={isDeleting ? "Kontakt wird gelöscht" : "Delete contact"}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={1.8}
-            stroke="currentColor"
-            className="h-5 w-5"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 7h12m-10 0V5h8v2m-9 0 1 13h8l1-13M10 11v5m4-5v5"
+          {isDeleting ? (
+            <LoadingSpinner
+              label="Kontakt wird gelöscht"
+              size="sm"
+              compact
+              className="text-red-600"
             />
-          </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.8}
+              stroke="currentColor"
+              className="h-5 w-5"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 7h12m-10 0V5h8v2m-9 0 1 13h8l1-13M10 11v5m4-5v5"
+              />
+            </svg>
+          )}
         </button>
       </div>
     </main>

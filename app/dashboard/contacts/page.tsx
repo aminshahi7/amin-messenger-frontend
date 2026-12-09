@@ -10,11 +10,15 @@ import AddContactModal from "@/app/(auth)/components/AddContactModal";
 import Contact from "@/app/(auth)/components/Contact";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import LoadingSpinner from "@/app/components/LoadingSpinner";
 
 export default function contacts() {
   const [isOpen, setIsOpen] = useState(false);
   const [contacts, setContacts] = useState<ContactType[]>([]);
   const [count, setCount] = useState(0);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const [isLoadingContacts, setIsLoadingContacts] = useState(true);
+  const [openingConversationId, setOpeningConversationId] = useState<number | null>(null);
 
   const router = useRouter();
 
@@ -29,6 +33,7 @@ export default function contacts() {
   };
 
   const openConversation = async (contactId: number) => {
+    setOpeningConversationId(contactId);
     try {
       const response = await fetch(
         `https://amin-messenger-backend-1-1.onrender.com/chat/conversations/${contactId}`,
@@ -46,10 +51,14 @@ export default function contacts() {
       router.push(`/dashboard/chats/conversation/${conversation.id}`);
     } catch (error) {
       console.error("Could not open conversation:", error);
+    } finally {
+      setOpeningConversationId(null);
     }
   };
 
   useEffect(() => {
+    let active = true;
+
     const checkAuth = async () => {
       try {
         const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/auth/check", {
@@ -65,13 +74,22 @@ export default function contacts() {
       } catch (error) {
         console.log("Authentication error:", error);
         router.replace("/login");
+      } finally {
+        if (active) setIsCheckingAuth(false);
       }
     };
 
-    checkAuth();
+    void checkAuth();
+
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   useEffect(() => {
+    let active = true;
+    setIsLoadingContacts(true);
+
     const getContacts = async () => {
       try {
         const response = await fetch(
@@ -92,14 +110,20 @@ export default function contacts() {
         console.log("Status:", response.status);
 
         const contact = await response.json();
-        setContacts(contact);
+        if (active) setContacts(contact);
         console.log("Response:", contact);
       } catch (error) {
         console.log("Some errors in contacts fetching:", error);
+      } finally {
+        if (active) setIsLoadingContacts(false);
       }
     };
 
-    getContacts();
+    void getContacts();
+
+    return () => {
+      active = false;
+    };
   }, [count]);
 
   return (
@@ -118,12 +142,19 @@ export default function contacts() {
         />
       )}
 
-      {contacts.map((contact) => (
+      {(isCheckingAuth || isLoadingContacts) && (
+        <div className="flex justify-center py-8">
+          <LoadingSpinner label="Kontakte werden geladen …" />
+        </div>
+      )}
+
+      {!isCheckingAuth && !isLoadingContacts && contacts.map((contact) => (
         <Contact
           key={contact.id}
           id={contact.id}
           firstName={contact.firstName}
           email={contact.email}
+          isOpening={openingConversationId === contact.id}
           onDelete={removeContact}
           onClick={() => openConversation(contact.id)}
         />

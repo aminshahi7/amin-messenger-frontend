@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import ConversationClient from "./ConversationClient";
+import LoadingSpinner from "@/app/components/LoadingSpinner";
 
 type Props = {
     params: Promise<{
@@ -9,7 +10,7 @@ type Props = {
 
 export default function ConversationPage({ params }: Props) {
     return (
-        <Suspense fallback={<div>Loading conversation...</div>}>
+        <Suspense fallback={<div className="flex justify-center py-8"><LoadingSpinner label="Chat wird geladen …" /></div>}>
             <ConversationContent params={params} />
         </Suspense>
     );

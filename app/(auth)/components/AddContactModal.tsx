@@ -1,4 +1,5 @@
 import { useState } from "react";
+import LoadingSpinner from "@/app/components/LoadingSpinner";
 
 type ContactType = {
   id: number;
@@ -13,9 +14,13 @@ type Props = {
 
 export default function AddContactModal({ onClose, onAdd }: Props) {
   const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handlesubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
     try {
       const Response = await fetch(
         "https://amin-messenger-backend-1-1.onrender.com/dashboard/add-contact",
@@ -40,6 +45,9 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
     }
 
     console.log(event);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -60,10 +68,24 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
           />
 
           <button
-            className="mt-4 w-full rounded-lg bg-blue-600 p-3 text-white"
+            disabled={isSubmitting}
+            aria-busy={isSubmitting}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 p-3 text-white disabled:cursor-not-allowed disabled:opacity-70"
             type="submit"
           >
-            Add
+            {isSubmitting ? (
+              <>
+                <LoadingSpinner
+                  label="Kontakt wird hinzugefügt"
+                  size="sm"
+                  compact
+                  className="text-white"
+                />
+                Wird hinzugefügt …
+              </>
+            ) : (
+              "Add"
+            )}
           </button>
         </form>
       </div>

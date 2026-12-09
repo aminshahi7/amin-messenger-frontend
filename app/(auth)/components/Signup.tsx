@@ -1,14 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import LoadingSpinner from "@/app/components/LoadingSpinner";
 
 
 export default function Signup(){
 
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState(false);
 
-    const onSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        if (isLoading) return;
+
+        setIsLoading(true);
         
         const data = new FormData(event.currentTarget);
 
@@ -20,23 +27,30 @@ export default function Signup(){
             password: data.get("password"),
         };
 
-        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/api/signup", {
-            method: "POST",
-            headers: {
-                "Content-Type" : "application/json"
-            },
-            body: JSON.stringify(user)
-        });
+        try {
+            const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/api/signup", {
+                method: "POST",
+                headers: {
+                    "Content-Type" : "application/json"
+                },
+                body: JSON.stringify(user)
+            });
 
-        const result = await response.json();
+            const result = await response.json();
 
-        if (!response.ok) {
-            alert(result.message);
-            return;
+            if (!response.ok) {
+                alert(result.message);
+                return;
+            }
+
+            router.push("/login");
+            console.log("Registrierung erfolgreich");
+        } catch (error) {
+            console.error("Registrierung fehlgeschlagen:", error);
+            alert("Registrierung fehlgeschlagen. Bitte versuche es erneut.");
+        } finally {
+            setIsLoading(false);
         }
-
-        router.push("/login");
-        console.log("Registrierung erfolgreich");
     }
 
     return(
@@ -179,13 +193,23 @@ export default function Signup(){
                 {/* Submit Button */}
                 <button
                 type="submit"
-                className="group flex w-full items-center justify-center gap-2          rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg         shadow-blue-600/20 transition duration-200 hover:bg-blue-500          hover:shadow-blue-500/30 active:scale-[0.98]"
+                disabled={isLoading}
+                aria-busy={isLoading}
+                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition duration-200 hover:bg-blue-500 hover:shadow-blue-500/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                Registrieren
-
-                <span className="transition-transform duration-200          group-hover:translate-x-1">
-                 →
-                </span>
+                {isLoading ? "Wird registriert …" : "Registrieren"}
+                {isLoading ? (
+                  <LoadingSpinner
+                    label="Registrierung läuft"
+                    size="sm"
+                    compact
+                    className="text-white"
+                  />
+                ) : (
+                  <span className="transition-transform duration-200 group-hover:translate-x-1">
+                    →
+                  </span>
+                )}
                 </button>
 
                 {/* Footer */}

@@ -2,6 +2,7 @@
 
 import { Client, IMessage } from "@stomp/stompjs";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import LoadingSpinner from "@/app/components/LoadingSpinner";
 
 type ChatMessage = {
   id: number;
@@ -100,12 +101,16 @@ export default function ConversationClient({ conversationId }: Props) {
       },
       onWebSocketError: (socketError) => {
         console.error("Chat WebSocket error:", socketError);
-        if (active) setError("Verbindung zum Chat fehlgeschlagen. Erneuter Versuch läuft …");
+        if (active) {
+          setError("Verbindung zum Chat fehlgeschlagen. Erneuter Versuch läuft …");
+          setLoading(false);
+        }
       },
       onStompError: (frame) => {
         console.error("Chat STOMP error:", frame.headers.message);
         if (active) {
           setError(frame.headers.message || "Der Chatserver hat die Verbindung abgelehnt.");
+          setLoading(false);
         }
       },
     });
@@ -152,7 +157,11 @@ export default function ConversationClient({ conversationId }: Props) {
         aria-label="Nachrichten"
         className="flex-1 space-y-3 overflow-y-auto py-4"
       >
-        {loading && <p className="text-sm text-gray-500">Nachrichten werden geladen …</p>}
+        {loading && (
+          <div className="flex justify-center py-8">
+            <LoadingSpinner label="Nachrichten werden geladen …" />
+          </div>
+        )}
         {!loading && messages.length === 0 && (
           <p className="text-center text-sm text-gray-500">
             Noch keine Nachrichten. Schreib die erste Nachricht.
