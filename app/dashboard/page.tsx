@@ -1,36 +1,120 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function Dashboard() {
+type ConversationSummary = {
+  id: number;
+  contactFirstName: string;
+  contactEmail: string;
+  lastMessageContent: string | null;
+  lastMessageCreatedAt: string | null;
+  lastMessageFromContact: boolean;
+};
+
+export default function ChatsPage() {
   const router = useRouter();
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const checkAuth = async () => {
+    let active = true;
+
+    const loadConversations = async () => {
       try {
-        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/auth/check", {
+        const authResponse = await fetch("https://amin-messenger-backend-1-1.onrender.com/auth/check", {
           method: "GET",
           credentials: "include",
         });
 
-        if (response.ok) {
-          return;
-        } else {
+        if (!authResponse.ok) {
           router.replace("/login");
+          return;
         }
+
+        const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/chat/conversations", {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          throw new Error("Chats konnten nicht geladen werden.");
+        }
+
+        const data = (await response.json()) as ConversationSummary[];
+        if (active) setConversations(data);
       } catch (error) {
-        console.log("Authentication error:", error);
-        router.replace("/login");
+        console.error("Could not load conversations:", error);
+        if (active) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : "Chats konnten nicht geladen werden.",
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
       }
     };
 
-    checkAuth();
+    void loadConversations();
+
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   return (
-    <main>
-      <h1>Chats</h1>
+    <main className="mx-auto w-full max-w-3xl p-4">
+      <h1 className="mb-4 text-2xl font-semibold text-gray-900">Chats</h1>
+      {loading && (
+        <p className="text-sm text-gray-500">Chats werden geladen …</p>
+      )}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {!loading && !error && conversations.length === 0 && (
+        <p className="text-sm text-gray-500">Noch keine Chats vorhanden.</p>
+      )}
+      <ul>
+        {conversations.map((conversation) => (
+          <li key={conversation.id}>
+            <button
+              type="button"
+              onClick={() =>
+                router.push(`/dashboard/chats/conversation/${conversation.id}`)
+              }
+              className="mx-auto mt-4 flex w-full max-w-xs items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition-all duration-200 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                {conversation.contactFirstName.charAt(0).toUpperCase()}
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-gray-800">
+                  {conversation.contactFirstName}
+                </span>
+                <span className="block truncate text-xs text-gray-500">
+                  {conversation.contactEmail}
+                </span>
+                <span
+                  className={`mt-1 block truncate text-xs ${
+                    conversation.lastMessageFromContact
+                      ? "font-bold text-gray-900"
+                      : "text-gray-600"
+                  }`}
+                >
+                  {conversation.lastMessageContent ?? "Noch keine Nachrichten"}
+                </span>
+                {conversation.lastMessageCreatedAt && (
+                  <time className="mt-1 block truncate text-xs text-gray-400">
+                    {new Date(conversation.lastMessageCreatedAt).toLocaleString()}
+                  </time>
+                )}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }
