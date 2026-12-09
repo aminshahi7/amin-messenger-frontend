@@ -10,7 +10,7 @@ type Props = {
 
 export default function ConversationPage({ params }: Props) {
     return (
-        <Suspense fallback={<LoadingOverlay label="Chat wird geladen …" />}>
+        <Suspense fallback={<LoadingOverlay />}>
             <ConversationContent params={params} />
         </Suspense>
     );

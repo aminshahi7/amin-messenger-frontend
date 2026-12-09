@@ -12,13 +12,14 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 
-export default function contacts() {
+export default function ContactsPage() {
   const [isOpen, setIsOpen] = useState(false);
   const [contacts, setContacts] = useState<ContactType[]>([]);
   const [count, setCount] = useState(0);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [isLoadingContacts, setIsLoadingContacts] = useState(true);
+  const [loadedContactsForCount, setLoadedContactsForCount] = useState<number | null>(null);
   const [openingConversationId, setOpeningConversationId] = useState<number | null>(null);
+  const isLoadingContacts = loadedContactsForCount !== count;
 
   const router = useRouter();
 
@@ -88,7 +89,6 @@ export default function contacts() {
 
   useEffect(() => {
     let active = true;
-    setIsLoadingContacts(true);
 
     const getContacts = async () => {
       try {
@@ -115,7 +115,7 @@ export default function contacts() {
       } catch (error) {
         console.log("Some errors in contacts fetching:", error);
       } finally {
-        if (active) setIsLoadingContacts(false);
+        if (active) setLoadedContactsForCount(count);
       }
     };
 
@@ -143,10 +143,10 @@ export default function contacts() {
       )}
 
       {(isCheckingAuth || isLoadingContacts) && (
-        <LoadingOverlay label="Kontakte werden geladen …" />
+        <LoadingOverlay />
       )}
       {openingConversationId !== null && (
-        <LoadingOverlay label="Chat wird geöffnet …" />
+        <LoadingOverlay />
       )}
 
       {!isCheckingAuth && !isLoadingContacts && contacts.map((contact) => (
@@ -155,7 +155,6 @@ export default function contacts() {
           id={contact.id}
           firstName={contact.firstName}
           email={contact.email}
-          isOpening={openingConversationId === contact.id}
           onDelete={removeContact}
           onClick={() => openConversation(contact.id)}
         />

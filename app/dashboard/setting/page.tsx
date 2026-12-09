@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 
-export default function setting() {
+export default function SettingPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
 
@@ -39,7 +39,7 @@ export default function setting() {
   }, [router]);
 
   if (loading) {
-    return <LoadingOverlay label="Einstellungen werden geladen …" />;
+    return <LoadingOverlay />;
   }
 
   return (

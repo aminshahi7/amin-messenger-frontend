@@ -13,7 +13,7 @@ interface User {
   username: string;
 }
 
-export default function profile() {
+export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -105,7 +105,7 @@ export default function profile() {
   };
 
   if (loading) {
-    return <LoadingOverlay label="Profil wird geladen …" />;
+    return <LoadingOverlay />;
   }
 
   if (!user) {
@@ -183,18 +183,16 @@ export default function profile() {
           >
             {isSaving ? (
               <LoadingSpinner
-                label="Profil wird gespeichert"
                 size="sm"
-                compact
                 className="text-white"
               />
             ) : null}
-            {isSaving ? "Speichern …" : "Save Changes"}
+            {!isSaving && "Save Changes"}
           </button>
         </form>
       </div>
     </main>
-    {isSaving && <LoadingOverlay label="Profil wird gespeichert …" />}
+    {isSaving && <LoadingOverlay />}
     </>
   );
 }

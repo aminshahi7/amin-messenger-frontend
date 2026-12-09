@@ -1,6 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
+
+type ContactType = {
+  id: number;
+  firstName: string;
+  email: string;
+};
 
 type Props = {
   onClose: () => void;
@@ -9,7 +15,61 @@ type Props = {
 
 export default function AddContactModal({ onClose, onAdd }: Props) {
   const [email, setEmail] = useState("");
+  const [contacts, setContacts] = useState<ContactType[]>([]);
+  const [isLoadingContacts, setIsLoadingContacts] = useState(true);
+  const [contactsError, setContactsError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const query = email.trim().toLocaleLowerCase();
+  const filteredContacts = query
+    ? contacts.filter(
+        (contact) =>
+          contact.firstName.toLocaleLowerCase().includes(query) ||
+          contact.email.toLocaleLowerCase().includes(query),
+      )
+    : [];
+
+  useEffect(() => {
+    let active = true;
+
+    const loadContacts = async () => {
+      try {
+        const response = await fetch(
+          "https://amin-messenger-backend-1-1.onrender.com/dashboard/contacts",
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error("Kontakte konnten nicht geladen werden.");
+        }
+
+        const data = (await response.json()) as ContactType[];
+        if (active) setContacts(data);
+      } catch (error) {
+        console.error("Could not load contacts for search:", error);
+        if (active) {
+          setContactsError(
+            error instanceof Error
+              ? error.message
+              : "Kontakte konnten nicht geladen werden.",
+          );
+        }
+      } finally {
+        if (active) setIsLoadingContacts(false);
+      }
+    };
+
+    void loadContacts();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handlesubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -54,11 +114,45 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
 
         <form onSubmit={handlesubmit}>
           <input
+            value={email}
             onChange={(e) => setEmail(e.target.value)}
             type="text"
             placeholder="search e-mail..."
             className="w-full rounded-lg border p-3"
           />
+
+          {contactsError && (
+            <p role="alert" className="mt-2 text-sm text-red-600">
+              {contactsError}
+            </p>
+          )}
+
+          {query && !isLoadingContacts && !contactsError && (
+            <ul className="mt-2 max-h-48 overflow-y-auto rounded-lg border border-gray-200">
+              {filteredContacts.length > 0 ? (
+                filteredContacts.map((contact) => (
+                  <li key={contact.id}>
+                    <button
+                      type="button"
+                      onClick={() => setEmail(contact.email)}
+                      className="w-full px-3 py-2 text-left hover:bg-blue-50"
+                    >
+                      <span className="block font-medium text-gray-800">
+                        {contact.firstName}
+                      </span>
+                      <span className="block text-sm text-gray-500">
+                        {contact.email}
+                      </span>
+                    </button>
+                  </li>
+                ))
+              ) : (
+                <li className="px-3 py-2 text-sm text-gray-500">
+                  Keine Kontakte gefunden.
+                </li>
+              )}
+            </ul>
+          )}
 
           <button
             disabled={isSubmitting}
@@ -69,12 +163,9 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
             {isSubmitting ? (
               <>
                 <LoadingSpinner
-                  label="Kontakt wird hinzugefügt"
                   size="sm"
-                  compact
                   className="text-white"
                 />
-                Wird hinzugefügt …
               </>
             ) : (
               "Add"
@@ -83,7 +174,7 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
         </form>
       </div>
     </div>
-    {isSubmitting && <LoadingOverlay label="Kontakt wird hinzugefügt …" />}
+    {(isLoadingContacts || isSubmitting) && <LoadingOverlay />}
     </>
   );
 }

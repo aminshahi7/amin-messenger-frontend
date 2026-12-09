@@ -6,12 +6,11 @@ type ContactProps = {
   id: number;
   firstName: string;
   email: string;
-  isOpening: boolean;
   onDelete: (email: string) => void;
   onClick: () => void;
 };
 
-export default function Contact({ id, firstName, email, isOpening, onDelete, onClick }: ContactProps) {
+export default function Contact({ id, firstName, email, onDelete, onClick }: ContactProps) {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async (email: string) => {
@@ -59,13 +58,6 @@ export default function Contact({ id, firstName, email, isOpening, onDelete, onC
             {firstName}
           </h2>
           <p className="truncate text-xs text-gray-500">{email}</p>
-          {isOpening && (
-            <LoadingSpinner
-              label="Chat wird geöffnet"
-              size="sm"
-              className="mt-2 text-gray-500"
-            />
-          )}
         </div>
         <button
           disabled={isDeleting}
@@ -78,9 +70,7 @@ export default function Contact({ id, firstName, email, isOpening, onDelete, onC
         >
           {isDeleting ? (
             <LoadingSpinner
-              label="Kontakt wird gelöscht"
               size="sm"
-              compact
               className="text-red-600"
             />
           ) : (
@@ -102,7 +92,7 @@ export default function Contact({ id, firstName, email, isOpening, onDelete, onC
         </button>
       </div>
     </main>
-    {isDeleting && <LoadingOverlay label="Kontakt wird gelöscht …" />}
+    {isDeleting && <LoadingOverlay />}
     </>
   );
 }

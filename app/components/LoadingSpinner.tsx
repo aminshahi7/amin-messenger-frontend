@@ -1,7 +1,5 @@
 type LoadingSpinnerProps = {
-  label: string;
   size?: "sm" | "md" | "lg";
-  compact?: boolean;
   className?: string;
 };
 
@@ -12,18 +10,19 @@ const spinnerSizes = {
 };
 
 export default function LoadingSpinner({
-  label,
   size = "md",
-  compact = false,
   className = "",
 }: LoadingSpinnerProps) {
   return (
-    <span role="status" className={`inline-flex items-center gap-2 ${className}`}>
+    <span
+      role="status"
+      aria-label="Laden"
+      className={`inline-flex items-center ${className}`}
+    >
       <span
         aria-hidden="true"
         className={`${spinnerSizes[size]} shrink-0 animate-spin rounded-full border-gray-300 border-t-blue-600`}
       />
-      <span className={compact ? "sr-only" : ""}>{label}</span>
     </span>
   );
 }

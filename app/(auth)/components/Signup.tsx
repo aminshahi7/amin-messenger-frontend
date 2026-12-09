@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
-import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 
 export default function Signup(){
@@ -57,7 +56,6 @@ export default function Signup(){
     return(
 
         <main>
-          {isLoading && <LoadingOverlay label="Registrierung wird verarbeitet …" />}
           <div className="flex m-10 min-h-screen items-center justify-center  bg-green-200 px-4">
 
             <form
@@ -199,18 +197,18 @@ export default function Signup(){
                 aria-busy={isLoading}
                 className="group flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition duration-200 hover:bg-blue-500 hover:shadow-blue-500/30 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                {isLoading ? "Wird registriert …" : "Registrieren"}
                 {isLoading ? (
                   <LoadingSpinner
-                    label="Registrierung läuft"
                     size="sm"
-                    compact
                     className="text-white"
                   />
                 ) : (
-                  <span className="transition-transform duration-200 group-hover:translate-x-1">
-                    →
-                  </span>
+                  <>
+                    Registrieren
+                    <span className="transition-transform duration-200 group-hover:translate-x-1">
+                      →
+                    </span>
+                  </>
                 )}
                 </button>
 

@@ -206,7 +206,7 @@ export default function ConversationClient({ conversationId }: Props) {
         </button>
       </form>
     </main>
-    {loading && <LoadingOverlay label="Nachrichten werden geladen …" />}
+    {loading && <LoadingOverlay />}
     </>
   );
 }
