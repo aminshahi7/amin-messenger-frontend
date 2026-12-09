@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Metadata } from "next";
 import Link from "next/link";
+import Login from "./components/Login";
 
 export const metadata: Metadata = {
   title: "Amin Messenger Homepage",
@@ -24,6 +25,7 @@ export default function Home() {
           </div>
         </div>
         <div className="flex justify-center mt-6">
+          <Login />
           <Link
             href="/signup"
             className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl"
