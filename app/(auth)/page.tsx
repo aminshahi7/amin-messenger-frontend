@@ -12,27 +12,26 @@ export default function Home() {
 
   return (
       <main>
-        <div className="flex justify-center mt-15">
+        <div className="flex justify-center">
           <div className="text-6xl text-blue-600">
             <Image
              loading="eager"
               src="/messenger-logo.png"
               alt="AminMessenger Logo"
-              width={180}
-              height={180}
-              className="h-auto w-40 animate-bounce [animation-duration:1.5s]"
+              width={160}
+              height={160}
             />
           </div>
         </div>
-        <div className="flex justify-center mt-6">
+
+        <div>
           <Login />
-          <Link
-            href="/signup"
-            className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl"
-          >
-            Sign up HIER
-          </Link>
         </div>
+
+        <Link href="/signup " className="flex justify-center mt-4 text-blue-600 hover:underline">
+          Noch kein Konto? Registrieren
+        </Link>
+
       </main>
   );
 }

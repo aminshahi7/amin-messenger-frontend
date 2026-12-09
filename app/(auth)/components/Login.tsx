@@ -1,12 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function Login() {
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isLoading) return;
+
+    setIsLoading(true);
 
     const formData = new FormData(event.currentTarget);
 
@@ -41,12 +47,14 @@ export default function Login() {
       router.push("/dashboard");
     } catch (error) {
       console.error("Fehler beim Login:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
     <main>
-      <div className="flex m-20 items-center justify-center  bg-green-200 px-4">
+      <div className="flex m-15items-center justify-center  bg-green-200 px-4">
         <form
           onSubmit={onSubmit}
           className="w-full max-w-md space-y-6 rounded-2xl border  border-slate-800 bg-slate-900 p-8 shadow-2xl shadow-blue-950/30"
@@ -103,11 +111,20 @@ export default function Login() {
           {/* Submit Button */}
           <button
             type="submit"
-            className="group flex w-full items-center justify-center gap-2          rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg         shadow-blue-600/20 transition duration-200 hover:bg-blue-500          hover:shadow-blue-500/30 active:scale-[0.98]"
+            disabled={isLoading}
+            aria-busy={isLoading}
+            className="group hover:cursor-pointer flex w-full items-center justify-center gap-2          rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-lg         shadow-blue-600/20 transition duration-200 hover:bg-blue-500          hover:shadow-blue-500/30 active:scale-[0.98]"
           >
-            Login
-            <span className="transition-transform duration-200 group-hover:translate-x-1">
-              →
+            {isLoading ? "" : "Login"}
+            <span
+              aria-hidden="true"
+              className={
+                isLoading
+                  ? "h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                  : "transition-transform duration-200 group-hover:translate-x-1"
+              }
+            >
+              {isLoading ? "" : "→"}
             </span>
           </button>
         </form>
