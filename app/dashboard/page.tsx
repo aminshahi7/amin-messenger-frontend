@@ -68,7 +68,6 @@ export default function ChatsPage() {
 
   return (
     <main className="mx-auto w-full max-w-3xl p-4">
-      <h1 className="mb-4 text-2xl font-semibold text-gray-900">Chats</h1>
       {loading && <LoadingOverlay />}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {!loading && !error && conversations.length === 0 && (
@@ -91,9 +90,6 @@ export default function ChatsPage() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-gray-800">
                   {conversation.contactFirstName}
-                </span>
-                <span className="block truncate text-xs text-gray-500">
-                  {conversation.contactEmail}
                 </span>
                 <span
                   className={`mt-1 block truncate text-xs ${

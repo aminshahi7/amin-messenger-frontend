@@ -11,6 +11,7 @@ type ChatMessage = {
   senderId: number;
   senderEmail: string;
   senderFirstName: string;
+  readAt: string | null;
 };
 
 function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
@@ -36,9 +37,27 @@ export default function ConversationClient({ conversationId }: Props) {
   const [error, setError] = useState("");
   const clientRef = useRef<Client | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const currentUserEmailRef = useRef("");
 
   useEffect(() => {
     let active = true;
+    const markMessagesRead = async () => {
+      const response = await fetch(
+        `https://amin-messenger-backend-1-1.onrender.com/chat/conversations/${conversationId}/read`,
+        { method: "POST", credentials: "include" },
+      );
+      if (!response.ok) {
+        throw new Error("Gelesene Nachrichten konnten nicht aktualisiert werden.");
+      }
+
+      const readMessages = (await response.json()) as ChatMessage[];
+      if (active) {
+        setMessages((current) => mergeMessages(current, readMessages));
+        window.dispatchEvent(new CustomEvent("amin-messenger:conversation-read", {
+          detail: { conversationId: Number(conversationId) },
+        }));
+      }
+    };
     const client = new Client({
       brokerURL: "wss://amin-messenger-backend-1-1.onrender.com/ws",
       reconnectDelay: 5000,
@@ -54,6 +73,22 @@ export default function ConversationClient({ conversationId }: Props) {
               const incoming: ChatMessage = JSON.parse(frame.body);
               if (active) {
                 setMessages((current) => mergeMessages(current, [incoming]));
+                if (
+                  currentUserEmailRef.current
+                  && incoming.senderEmail !== currentUserEmailRef.current
+                  && !incoming.readAt
+                ) {
+                  void markMessagesRead().catch((readError: unknown) => {
+                    console.error("Could not mark chat messages as read:", readError);
+                    if (active) {
+                      setError(
+                        readError instanceof Error
+                          ? readError.message
+                          : "Gelesene Nachrichten konnten nicht aktualisiert werden.",
+                      );
+                    }
+                  });
+                }
               }
             } catch (parseError) {
               console.error("Could not read incoming chat message:", parseError);
@@ -76,11 +111,24 @@ export default function ConversationClient({ conversationId }: Props) {
               return response.json() as Promise<{ email: string }>;
             }),
         ])
-          .then(([history, user]) => {
+          .then(async ([history, user]) => {
             if (!active) return;
-            setMessages((current) => mergeMessages(current, history));
+            currentUserEmailRef.current = user.email;
             setCurrentUserEmail(user.email);
+            setMessages((current) => mergeMessages(current, history));
             setLoading(false);
+            try {
+              await markMessagesRead();
+            } catch (readError) {
+              console.error("Could not mark chat messages as read:", readError);
+              if (active) {
+                setError(
+                  readError instanceof Error
+                    ? readError.message
+                    : "Gelesene Nachrichten konnten nicht aktualisiert werden.",
+                );
+              }
+            }
           })
           .catch((loadError: unknown) => {
             console.error("Could not load conversation:", loadError);
@@ -178,6 +226,19 @@ export default function ConversationClient({ conversationId }: Props) {
                 {ownMessage ? "Du" : message.senderFirstName}
                 {" · "}
                 {new Date(message.createdAt).toLocaleString()}
+                {ownMessage && (
+                  <span
+                    aria-label={message.readAt ? "Gelesen" : "Zugestellt"}
+                    title={message.readAt ? "Gelesen" : "Zugestellt"}
+                    className={`ml-2 inline-flex align-middle ${
+                      message.readAt ? "text-sky-300" : "text-gray-300"
+                    }`}
+                  >
+                    <svg aria-hidden="true" width="17" height="12" viewBox="0 0 17 12" fill="none">
+                      <path d="M1 6.5 4.5 10 11 2.5M6 6.5 9.5 10 16 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                )}
               </p>
               <p className="whitespace-pre-wrap break-words">{message.content}</p>
             </article>

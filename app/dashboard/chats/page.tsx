@@ -11,6 +11,7 @@ type ConversationSummary = {
   lastMessageContent: string | null;
   lastMessageCreatedAt: string | null;
   lastMessageFromContact: boolean;
+  unreadCount: number;
 };
 
 export default function ChatsPage() {
@@ -44,7 +45,10 @@ export default function ChatsPage() {
         }
 
         const data = (await response.json()) as ConversationSummary[];
-        if (active) setConversations(data);
+        if (active) {
+          setConversations(data);
+          setError("");
+        }
       } catch (error) {
         console.error("Could not load conversations:", error);
         if (active) {
@@ -59,10 +63,30 @@ export default function ChatsPage() {
       }
     };
 
+    const handleConversationRead = (event: Event) => {
+      const { conversationId } = (event as CustomEvent<{ conversationId: number }>).detail;
+      setConversations((current) =>
+        current.map((conversation) =>
+          conversation.id === conversationId
+            ? { ...conversation, unreadCount: 0 }
+            : conversation,
+        ),
+      );
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadConversations();
+    };
+
     void loadConversations();
+    window.addEventListener("amin-messenger:conversation-read", handleConversationRead);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
 
     return () => {
       active = false;
+      window.removeEventListener("amin-messenger:conversation-read", handleConversationRead);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, [router]);
 
@@ -110,6 +134,14 @@ export default function ChatsPage() {
                   </time>
                 )}
               </span>
+              {conversation.unreadCount > 0 && (
+                <span
+                  aria-label={`${conversation.unreadCount} ungelesene Nachrichten`}
+                  className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 px-2 text-xs font-semibold text-white"
+                >
+                  {conversation.unreadCount}
+                </span>
+              )}
             </button>
           </li>
         ))}
