@@ -240,7 +240,7 @@ export default function ConversationClient({ conversationId }: Props) {
                   </span>
                 )}
               </p>
-              <p className="whitespace-pre-wrap break-words">{message.content}</p>
+              <p className="whitespace-pre-wrap wrap-break-words">{message.content}</p>
             </article>
           );
         })}
