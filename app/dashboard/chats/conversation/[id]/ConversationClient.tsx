@@ -218,8 +218,8 @@ export default function ConversationClient({ conversationId }: Props) {
               key={message.id}
               className={`max-w-[80%] rounded-2xl px-4 py-2 ${
                 ownMessage
-                  ? "ml-auto bg-blue-600 text-white"
-                  : "mr-auto bg-gray-100 text-gray-900"
+                  ? "ml-auto border border-blue-100 bg-blue-50 text-gray-900"
+                  : "mr-auto border border-gray-100 bg-white text-gray-900"
               }`}
             >
               <p className="mb-1 text-xs opacity-75">
