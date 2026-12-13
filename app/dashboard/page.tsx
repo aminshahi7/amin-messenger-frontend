@@ -11,6 +11,7 @@ type ConversationSummary = {
   lastMessageContent: string | null;
   lastMessageCreatedAt: string | null;
   lastMessageFromContact: boolean;
+  unreadCount: number;
 };
 
 export default function ChatsPage() {
@@ -59,10 +60,22 @@ export default function ChatsPage() {
       }
     };
 
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadConversations();
+    };
+    const unreadRefreshInterval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadConversations();
+    }, 15000);
+
     void loadConversations();
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
 
     return () => {
       active = false;
+      window.clearInterval(unreadRefreshInterval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, [router]);
 
@@ -106,6 +119,14 @@ export default function ChatsPage() {
                   </time>
                 )}
               </span>
+              {conversation.unreadCount > 0 && (
+                <span
+                  aria-label={`${conversation.unreadCount} ungelesene Nachrichten`}
+                  className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 px-2 text-xs font-semibold text-white"
+                >
+                  {conversation.unreadCount}
+                </span>
+              )}
             </button>
           </li>
         ))}

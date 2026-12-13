@@ -76,6 +76,9 @@ export default function ChatsPage() {
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") void loadConversations();
     };
+    const unreadRefreshInterval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadConversations();
+    }, 15000);
 
     void loadConversations();
     window.addEventListener("amin-messenger:conversation-read", handleConversationRead);
@@ -84,6 +87,7 @@ export default function ChatsPage() {
 
     return () => {
       active = false;
+      window.clearInterval(unreadRefreshInterval);
       window.removeEventListener("amin-messenger:conversation-read", handleConversationRead);
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
