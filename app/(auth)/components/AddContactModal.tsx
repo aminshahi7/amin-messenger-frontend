@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 
@@ -13,7 +16,16 @@ type Props = {
   onAdd: () => void;
 };
 
+const subscribeToPortalTarget = () => () => {};
+const getPortalTarget = () => document.body;
+const getServerPortalTarget = () => null;
+
 export default function AddContactModal({ onClose, onAdd }: Props) {
+  const portalTarget = useSyncExternalStore(
+    subscribeToPortalTarget,
+    getPortalTarget,
+    getServerPortalTarget,
+  );
   const [email, setEmail] = useState("");
   const [contacts, setContacts] = useState<ContactType[]>([]);
   const [isLoadingContacts, setIsLoadingContacts] = useState(true);
@@ -102,15 +114,22 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
     }
   };
 
-  return (
+  if (!portalTarget) return null;
+
+  return createPortal(
     <>
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-        <button onClick={onClose} className="absolute right-4 top-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-contact-title"
+        className="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+      >
+        <button type="button" onClick={onClose} className="absolute right-4 top-4">
           ✕
         </button>
 
-        <h2 className="mb-4 text-xl font-bold">Add Contact</h2>
+        <h2 id="add-contact-title" className="mb-4 text-xl font-bold">Add Contact</h2>
 
         <form onSubmit={handlesubmit}>
           <input
@@ -175,6 +194,7 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
       </div>
     </div>
     {(isLoadingContacts || isSubmitting) && <LoadingOverlay />}
-    </>
+    </>,
+    portalTarget,
   );
 }

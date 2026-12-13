@@ -1,5 +1,6 @@
 import "../(auth)/globals.css";
 import DashboardNav from "../(auth)/components/DashboardNav";
+import DashboardBottomNav from "./DashboardBottomNav";
 
 export default function RootLayout({
   children,
@@ -14,10 +15,11 @@ export default function RootLayout({
           <DashboardNav />
         </header>
 
-        <main>
+        <main className="pb-24">
           {children}
         </main>
-        
+
+        <DashboardBottomNav />
       </body>
     </html>
   );

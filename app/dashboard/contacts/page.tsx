@@ -132,7 +132,6 @@ export default function ContactsPage() {
         className="mx-auto flex mt-4 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white shadow-md transition-all     duration-200 hover:bg-blue-700 hover:shadow-lg active:scale-95"
         onClick={() => setIsOpen(true)}
       >
-        Add new contact
         <span className="text-xl">+</span>
       </button>
       {isOpen && (

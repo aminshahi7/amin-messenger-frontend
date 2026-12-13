@@ -14,7 +14,6 @@ export default function DashboardNav() {
   const router = useRouter();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [search, setSearch] = useState("");
-  const [isLoadingContacts, setIsLoadingContacts] = useState(true);
   const [openingContact, setOpeningContact] = useState(false);
   const [error, setError] = useState("");
   const query = search.trim().toLocaleLowerCase();
@@ -52,8 +51,6 @@ export default function DashboardNav() {
               : "Kontakte konnten nicht geladen werden.",
           );
         }
-      } finally {
-        if (active) setIsLoadingContacts(false);
       }
     };
 
@@ -187,7 +184,7 @@ export default function DashboardNav() {
           </div>
         </div>
       </div>
-      {(isLoadingContacts || openingContact) && <LoadingOverlay />}
+      {openingContact && <LoadingOverlay />}
     </>
   );
 }
