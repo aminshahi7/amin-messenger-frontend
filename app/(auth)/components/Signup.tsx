@@ -211,6 +211,19 @@ export default function Signup(){
                   </>
                 )}
                 </button>
+                {isLoading && (
+                    <p
+                        role="status"
+                        aria-live="polite"
+                        className="flex items-center justify-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-3 text-center text-sm text-blue-100"
+                    >
+                        <span
+                            aria-hidden="true"
+                            className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-blue-400"
+                        />
+                        Our server is waking up. Please wait up to 5 minutes while it starts.
+                    </p>
+                )}
 
                 {/* Footer */}
                 <p className="text-center text-sm text-slate-400">
