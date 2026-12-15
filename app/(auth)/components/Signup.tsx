@@ -10,12 +10,14 @@ export default function Signup(){
 
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
+    const [isWaitingForServer, setIsWaitingForServer] = useState(false);
 
     const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (isLoading) return;
 
         setIsLoading(true);
+        setIsWaitingForServer(true);
         
         const data = new FormData(event.currentTarget);
 
@@ -36,6 +38,7 @@ export default function Signup(){
                 body: JSON.stringify(user)
             });
 
+            setIsWaitingForServer(false);
             const result = await response.json();
 
             if (!response.ok) {
@@ -50,6 +53,7 @@ export default function Signup(){
             alert("Registrierung fehlgeschlagen. Bitte versuche es erneut.");
         } finally {
             setIsLoading(false);
+            setIsWaitingForServer(false);
         }
     }
 
@@ -211,7 +215,7 @@ export default function Signup(){
                   </>
                 )}
                 </button>
-                {isLoading && (
+                {isWaitingForServer && (
                     <p
                         role="status"
                         aria-live="polite"
@@ -221,7 +225,7 @@ export default function Signup(){
                             aria-hidden="true"
                             className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-blue-400"
                         />
-                        Our server is waking up. Please wait up to 5 minutes while it starts.
+                        Wait until the server is turned on.
                     </p>
                 )}
 

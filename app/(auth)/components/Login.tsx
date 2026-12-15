@@ -6,6 +6,7 @@ import { useState } from "react";
 export default function Login() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [isWaitingForServer, setIsWaitingForServer] = useState(false);
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -13,6 +14,7 @@ export default function Login() {
     if (isLoading) return;
 
     setIsLoading(true);
+    setIsWaitingForServer(true);
 
     const formData = new FormData(event.currentTarget);
 
@@ -31,6 +33,7 @@ export default function Login() {
         body: JSON.stringify(data),
       });
 
+      setIsWaitingForServer(false);
       const text = await response.text();
 
       const result = text ? JSON.parse(text) : null;
@@ -49,6 +52,7 @@ export default function Login() {
       console.error("Fehler beim Login:", error);
     } finally {
       setIsLoading(false);
+      setIsWaitingForServer(false);
     }
   };
 
@@ -127,7 +131,7 @@ export default function Login() {
               {isLoading ? "" : "→"}
             </span>
           </button>
-          {isLoading && (
+          {isWaitingForServer && (
             <p
               role="status"
               aria-live="polite"
@@ -137,7 +141,7 @@ export default function Login() {
                 aria-hidden="true"
                 className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-blue-400"
               />
-              Our server is waking up. Please wait up to 5 minutes while it starts.
+              Wait until the server is turned on.
             </p>
           )}
         </form>
