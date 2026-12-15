@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 
@@ -14,8 +14,11 @@ export default function DashboardNav() {
   const router = useRouter();
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [search, setSearch] = useState("");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [openingContact, setOpeningContact] = useState(false);
   const [error, setError] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
   const query = search.trim().toLocaleLowerCase();
   const results = query
     ? contacts.filter(
@@ -24,6 +27,12 @@ export default function DashboardNav() {
           contact.email.toLocaleLowerCase().includes(query),
       )
     : [];
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      searchInputRef.current?.focus();
+    }
+  }, [isSearchOpen]);
 
   useEffect(() => {
     let active = true;
@@ -95,21 +104,83 @@ export default function DashboardNav() {
   return (
     <>
       <div className="navbar bg-white text-black shadow-sm">
-        <div className="flex-1">
-          <a className="btn btn-ghost text-xl text-black">AminMessenger</a>
-        </div>
+        <div className="flex-1" aria-hidden="true" />
         <div className="navbar-center flex-1 justify-center px-4">
-          <div className="relative w-full max-w-2xl">
+          <div
+            className={`relative h-10 transition-[width] duration-300 ease-out motion-reduce:transition-none ${
+              isSearchOpen ? "w-full max-w-xl" : "w-28"
+            }`}
+          >
+            <button
+              ref={searchTriggerRef}
+              type="button"
+              aria-label="Open contact search"
+              aria-expanded={isSearchOpen}
+              aria-controls="navbar-contact-search"
+              tabIndex={isSearchOpen ? -1 : 0}
+              onClick={() => setIsSearchOpen(true)}
+              className={`absolute inset-0 flex items-center justify-center gap-2 border-b border-slate-300 bg-transparent text-sm text-slate-500 transition-[opacity,color,border-color] duration-200 hover:border-slate-500 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 motion-reduce:transition-none ${
+                isSearchOpen
+                  ? "pointer-events-none opacity-0"
+                  : "opacity-100"
+              }`}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-4 w-4"
+              >
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4" />
+              </svg>
+              Search
+            </button>
             <input
+              ref={searchInputRef}
+              id="navbar-contact-search"
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Kontakte suchen"
-              aria-label="Kontakte suchen"
+              placeholder="Search"
+              aria-label="Search contacts"
               aria-controls="navbar-contact-results"
-              className="input w-full border-black bg-white text-black placeholder:text-black"
+              aria-hidden={!isSearchOpen}
+              tabIndex={isSearchOpen ? 0 : -1}
+              className={`absolute inset-0 h-10 w-full rounded-none border-0 border-b border-slate-300 bg-transparent py-2 pl-1 pr-9 text-sm text-slate-900 outline-none placeholder:text-slate-400 transition-[opacity,border-color] duration-200 focus:border-blue-500 focus:ring-0 motion-reduce:transition-none ${
+                isSearchOpen ? "opacity-100" : "pointer-events-none opacity-0"
+              }`}
             />
-            {query && (
+            <button
+              type="button"
+              aria-label="Close contact search"
+              tabIndex={isSearchOpen ? 0 : -1}
+              aria-hidden={!isSearchOpen}
+              onClick={() => {
+                setSearch("");
+                setIsSearchOpen(false);
+                searchTriggerRef.current?.focus();
+              }}
+              className={`absolute right-0 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition-opacity duration-200 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 motion-reduce:transition-none ${
+                isSearchOpen
+                  ? "opacity-100"
+                  : "pointer-events-none opacity-0"
+              }`}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-4 w-4"
+              >
+                <path d="m6 6 12 12M18 6 6 18" />
+              </svg>
+            </button>
+            {isSearchOpen && query && (
               <div
                 id="navbar-contact-results"
                 className="absolute left-0 right-0 top-full z-[60] mt-1 max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white text-black shadow-lg"
