@@ -10,6 +10,7 @@ type ConversationSummary = {
   contactEmail: string;
   lastMessageContent: string | null;
   lastMessageCreatedAt: string | null;
+  lastMessageReadAt: string | null;
   lastMessageFromContact: boolean;
   unreadCount: number;
 };
@@ -96,7 +97,6 @@ export default function ChatsPage() {
 
   return (
     <main className="mx-auto w-full max-w-3xl p-4">
-      <h1 className="mb-4 text-2xl font-semibold text-gray-900">Chats</h1>
       {loading && <LoadingOverlay />}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {!loading && !error && conversations.length === 0 && (
@@ -124,13 +124,51 @@ export default function ChatsPage() {
                   {conversation.contactEmail}
                 </span>
                 <span
-                  className={`mt-1 block truncate text-xs ${
+                  className={`mt-1 flex min-w-0 items-center gap-1 text-xs ${
                     conversation.lastMessageFromContact
                       ? "font-bold text-gray-900"
                       : "text-gray-600"
                   }`}
                 >
-                  {conversation.lastMessageContent ?? "Noch keine Nachrichten"}
+                  <span className="min-w-0 truncate">
+                    {conversation.lastMessageContent ?? "Noch keine Nachrichten"}
+                  </span>
+                  {conversation.lastMessageContent !== null &&
+                    !conversation.lastMessageFromContact && (
+                      <span
+                        aria-label={
+                          conversation.lastMessageReadAt
+                            ? "Gelesen"
+                            : "Nicht gelesen"
+                        }
+                        title={
+                          conversation.lastMessageReadAt
+                            ? "Gelesen"
+                            : "Nicht gelesen"
+                        }
+                        className={`inline-flex shrink-0 ${
+                          conversation.lastMessageReadAt
+                            ? "text-blue-600"
+                            : "text-gray-400"
+                        }`}
+                      >
+                        <svg
+                          aria-hidden="true"
+                          width="17"
+                          height="12"
+                          viewBox="0 0 17 12"
+                          fill="none"
+                        >
+                          <path
+                            d="M1 6.5 4.5 10 11 2.5M6 6.5 9.5 10 16 2.5"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    )}
                 </span>
                 {conversation.lastMessageCreatedAt && (
                   <time className="mt-1 block truncate text-xs text-gray-400">
