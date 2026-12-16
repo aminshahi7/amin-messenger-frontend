@@ -7,10 +7,11 @@ import LoadingOverlay from "@/app/components/LoadingOverlay";
 type ConversationSummary = {
   id: number;
   contactFirstName: string;
-  contactEmail: string;
+  contactOnline: boolean;
   lastMessageContent: string | null;
   lastMessageCreatedAt: string | null;
   lastMessageFromContact: boolean;
+  lastMessageReadAt: string | null;
   unreadCount: number;
 };
 
@@ -105,28 +106,44 @@ export default function ChatsPage() {
                   {conversation.contactFirstName}
                 </span>
                 <span
-                  className={`mt-1 block truncate text-xs ${
+                  className={`mt-1 flex min-w-0 items-center gap-1 text-xs ${
                     conversation.lastMessageFromContact
                       ? "font-bold text-gray-900"
                       : "text-gray-600"
                   }`}
                 >
-                  {conversation.lastMessageContent ?? "Noch keine Nachrichten"}
+                  <span className="truncate">
+                    {conversation.lastMessageContent ?? "Noch keine Nachrichten"}
+                  </span>
+                  {conversation.lastMessageContent && !conversation.lastMessageFromContact && (
+                    <span
+                      aria-label={conversation.lastMessageReadAt ? "Gelesen" : "Zugestellt"}
+                      title={conversation.lastMessageReadAt ? "Gelesen" : "Zugestellt"}
+                      className={`inline-flex shrink-0 ${
+                        conversation.lastMessageReadAt ? "text-sky-500" : "text-gray-400"
+                      }`}
+                    >
+                      <svg aria-hidden="true" width="17" height="12" viewBox="0 0 17 12" fill="none">
+                        <path d="M1 6.5 4.5 10 11 2.5M6 6.5 9.5 10 16 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  )}
                 </span>
                 {conversation.lastMessageCreatedAt && (
                   <time className="mt-1 block truncate text-xs text-gray-400">
                     {new Date(conversation.lastMessageCreatedAt).toLocaleString()}
                   </time>
                 )}
-              </span>
-              {conversation.unreadCount > 0 && (
-                <span
-                  aria-label={`${conversation.unreadCount} ungelesene Nachrichten`}
-                  className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 px-2 text-xs font-semibold text-white"
-                >
-                  {conversation.unreadCount}
+                <span className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full ${
+                      conversation.contactOnline ? "bg-green-500" : "bg-gray-400"
+                    }`}
+                  />
+                  {conversation.contactOnline ? "Online" : "Offline"}
                 </span>
-              )}
+              </span>
             </button>
           </li>
         ))}
