@@ -15,7 +15,7 @@ export default function RootLayout({
           <DashboardNav />
         </header>
 
-        <main className="pb-24">
+        <main className="h-[calc(100dvh-9.5rem)] flex-none overflow-y-auto">
           {children}
         </main>
 
