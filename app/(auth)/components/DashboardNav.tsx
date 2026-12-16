@@ -3,11 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
+import UserAvatar from "@/app/components/UserAvatar";
 
 type Contact = {
   id: number;
   firstName: string;
   email: string;
+  profilePictureUrl: string | null;
+};
+
+type CurrentUser = {
+  firstName: string;
+  profilePictureUrl: string | null;
 };
 
 export default function DashboardNav() {
@@ -17,6 +24,10 @@ export default function DashboardNav() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [openingContact, setOpeningContact] = useState(false);
   const [error, setError] = useState("");
+  const [currentUser, setCurrentUser] = useState<CurrentUser>({
+    firstName: "A",
+    profilePictureUrl: null,
+  });
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
   const query = search.trim().toLocaleLowerCase();
@@ -64,6 +75,33 @@ export default function DashboardNav() {
     };
 
     void loadContacts();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCurrentUser = async () => {
+      try {
+        const response = await fetch(
+          "https://amin-messenger-backend-1-1.onrender.com/dashboard",
+          { credentials: "include" },
+        );
+        if (!response.ok) {
+          throw new Error("Benutzerprofil konnte nicht geladen werden.");
+        }
+
+        const user = (await response.json()) as CurrentUser;
+        if (active) setCurrentUser(user);
+      } catch (loadError) {
+        console.error("Could not load current user profile picture:", loadError);
+      }
+    };
+
+    void loadCurrentUser();
 
     return () => {
       active = false;
@@ -200,13 +238,20 @@ export default function DashboardNav() {
                           type="button"
                           disabled={openingContact}
                           onClick={() => void openConversation(contact)}
-                          className="w-full px-4 py-3 text-left hover:bg-blue-50 disabled:opacity-60"
+                          className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-blue-50 disabled:opacity-60"
                         >
-                          <span className="block font-medium">
-                            {contact.firstName}
-                          </span>
-                          <span className="block text-sm text-gray-500">
-                            {contact.email}
+                          <UserAvatar
+                            name={contact.firstName}
+                            src={contact.profilePictureUrl}
+                            className="h-9 w-9"
+                          />
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium">
+                              {contact.firstName}
+                            </span>
+                            <span className="block truncate text-sm text-gray-500">
+                              {contact.email}
+                            </span>
                           </span>
                         </button>
                       </li>
@@ -228,12 +273,11 @@ export default function DashboardNav() {
               role="button"
               className="btn btn-ghost btn-circle avatar text-black"
             >
-              <div className="w-10 rounded-full">
-                <img
-                  alt="Tailwind CSS Navbar component"
-                  src="https://img.daisyui.com/images/stock/photo-1534528741775-53994a69daeb.webp"
-                />
-              </div>
+              <UserAvatar
+                name={currentUser.firstName}
+                src={currentUser.profilePictureUrl}
+                className="h-10 w-10"
+              />
             </div>
             <ul
               tabIndex={-1}

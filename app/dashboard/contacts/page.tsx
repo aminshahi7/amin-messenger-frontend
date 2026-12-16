@@ -4,6 +4,7 @@ type ContactType = {
   id: number;
   firstName: string;
   email: string;
+  profilePictureUrl: string | null;
 };
 
 import AddContactModal from "@/app/(auth)/components/AddContactModal";
@@ -154,6 +155,7 @@ export default function ContactsPage() {
           id={contact.id}
           firstName={contact.firstName}
           email={contact.email}
+          profilePictureUrl={contact.profilePictureUrl}
           onDelete={removeContact}
           onClick={() => openConversation(contact.id)}
         />

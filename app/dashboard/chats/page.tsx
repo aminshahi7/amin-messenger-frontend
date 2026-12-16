@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
+import UserAvatar from "@/app/components/UserAvatar";
 
 type ConversationSummary = {
   id: number;
   contactFirstName: string;
+  contactProfilePictureUrl: string | null;
   contactOnline: boolean;
   lastMessageContent: string | null;
   lastMessageCreatedAt: string | null;
@@ -112,9 +114,10 @@ export default function ChatsPage() {
               }
               className="mx-auto mt-4 flex w-full max-w-xs items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition-all duration-200 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-                {conversation.contactFirstName.charAt(0).toUpperCase()}
-              </span>
+              <UserAvatar
+                name={conversation.contactFirstName}
+                src={conversation.contactProfilePictureUrl}
+              />
 
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-gray-800">

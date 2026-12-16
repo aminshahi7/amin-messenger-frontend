@@ -3,6 +3,7 @@
 import { Client, IMessage } from "@stomp/stompjs";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
+import UserAvatar from "@/app/components/UserAvatar";
 
 type ChatMessage = {
   id: number;
@@ -11,12 +12,14 @@ type ChatMessage = {
   senderId: number;
   senderEmail: string;
   senderFirstName: string;
+  senderProfilePictureUrl: string | null;
   readAt: string | null;
 };
 
 type ConversationSummary = {
   id: number;
   contactFirstName: string;
+  contactProfilePictureUrl: string | null;
   contactOnline: boolean;
 };
 
@@ -38,6 +41,8 @@ export default function ConversationClient({ conversationId }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const [contactFirstName, setContactFirstName] = useState("");
+  const [contactProfilePictureUrl, setContactProfilePictureUrl] = useState<string | null>(null);
+  const [currentUserProfilePictureUrl, setCurrentUserProfilePictureUrl] = useState<string | null>(null);
   const [contactOnline, setContactOnline] = useState<boolean | null>(null);
   const [content, setContent] = useState("");
   const [connected, setConnected] = useState(false);
@@ -70,6 +75,7 @@ export default function ConversationClient({ conversationId }: Props) {
 
         if (active) {
           setContactFirstName(conversation.contactFirstName);
+          setContactProfilePictureUrl(conversation.contactProfilePictureUrl);
           setContactOnline(conversation.contactOnline);
         }
       } catch (statusError) {
@@ -165,13 +171,17 @@ export default function ConversationClient({ conversationId }: Props) {
           fetch("https://amin-messenger-backend-1-1.onrender.com/dashboard", { credentials: "include" })
             .then(async (response) => {
               if (!response.ok) throw new Error("Benutzerprofil konnte nicht geladen werden.");
-              return response.json() as Promise<{ email: string }>;
+              return response.json() as Promise<{
+                email: string;
+                profilePictureUrl: string | null;
+              }>;
             }),
         ])
           .then(async ([history, user]) => {
             if (!active) return;
             currentUserEmailRef.current = user.email;
             setCurrentUserEmail(user.email);
+            setCurrentUserProfilePictureUrl(user.profilePictureUrl);
             setMessages((current) => mergeMessages(current, history));
             setLoading(false);
             try {
@@ -251,17 +261,24 @@ export default function ConversationClient({ conversationId }: Props) {
   return (
     <>
     <main className="mx-auto flex h-[calc(100dvh-9.5rem)] w-full max-w-3xl flex-col p-4">
-      <header className="border-b border-gray-200 pb-3">
-        <h1 className="text-xl font-semibold text-gray-900">
-          {contactFirstName || "Chat"}
-        </h1>
-        <p className="text-sm text-gray-500">
-          {contactOnline === null
-            ? "Status wird geladen …"
-            : contactOnline
-              ? "Online"
-              : "Offline"}
-        </p>
+      <header className="flex items-center gap-3 border-b border-gray-200 pb-3">
+        <UserAvatar
+          name={contactFirstName || "Chat"}
+          src={contactProfilePictureUrl}
+          className="h-11 w-11"
+        />
+        <div>
+          <h1 className="text-xl font-semibold text-gray-900">
+            {contactFirstName || "Chat"}
+          </h1>
+          <p className="text-sm text-gray-500">
+            {contactOnline === null
+              ? "Status wird geladen …"
+              : contactOnline
+                ? "Online"
+                : "Offline"}
+          </p>
+        </div>
       </header>
 
       <section
@@ -277,34 +294,54 @@ export default function ConversationClient({ conversationId }: Props) {
         {messages.map((message) => {
           const ownMessage = message.senderEmail === currentUserEmail;
           return (
-            <article
+            <div
               key={message.id}
-              className={`max-w-[80%] rounded-2xl px-4 py-2 ${
-                ownMessage
-                  ? "ml-auto border border-blue-100 bg-blue-50 text-gray-900"
-                  : "mr-auto border border-gray-100 bg-white text-gray-900"
+              className={`flex w-full items-end gap-2 ${
+                ownMessage ? "justify-end" : "justify-start"
               }`}
             >
-              <p className="mb-1 text-xs opacity-75">
-                {ownMessage ? "Du" : message.senderFirstName}
-                {" · "}
-                {new Date(message.createdAt).toLocaleString()}
-                {ownMessage && (
-                  <span
-                    aria-label={message.readAt ? "Gelesen" : "Zugestellt"}
-                    title={message.readAt ? "Gelesen" : "Zugestellt"}
-                    className={`ml-2 inline-flex align-middle ${
-                      message.readAt ? "text-sky-300" : "text-gray-300"
-                    }`}
-                  >
-                    <svg aria-hidden="true" width="17" height="12" viewBox="0 0 17 12" fill="none">
-                      <path d="M1 6.5 4.5 10 11 2.5M6 6.5 9.5 10 16 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                )}
-              </p>
-              <p className="whitespace-pre-wrap wrap-break-words">{message.content}</p>
-            </article>
+              {!ownMessage && (
+                <UserAvatar
+                  name={message.senderFirstName}
+                  src={message.senderProfilePictureUrl}
+                  className="h-8 w-8"
+                />
+              )}
+              <article
+                className={`max-w-[80%] rounded-2xl px-4 py-2 ${
+                  ownMessage
+                    ? "border border-blue-100 bg-blue-50 text-gray-900"
+                    : "border border-gray-100 bg-white text-gray-900"
+                }`}
+              >
+                <p className="mb-1 text-xs opacity-75">
+                  {ownMessage ? "Du" : message.senderFirstName}
+                  {" · "}
+                  {new Date(message.createdAt).toLocaleString()}
+                  {ownMessage && (
+                    <span
+                      aria-label={message.readAt ? "Gelesen" : "Zugestellt"}
+                      title={message.readAt ? "Gelesen" : "Zugestellt"}
+                      className={`ml-2 inline-flex align-middle ${
+                        message.readAt ? "text-sky-300" : "text-gray-300"
+                      }`}
+                    >
+                      <svg aria-hidden="true" width="17" height="12" viewBox="0 0 17 12" fill="none">
+                        <path d="M1 6.5 4.5 10 11 2.5M6 6.5 9.5 10 16 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  )}
+                </p>
+                <p className="whitespace-pre-wrap wrap-break-words">{message.content}</p>
+              </article>
+              {ownMessage && (
+                <UserAvatar
+                  name="Du"
+                  src={currentUserProfilePictureUrl}
+                  className="h-8 w-8"
+                />
+              )}
+            </div>
           );
         })}
         <div ref={messagesEndRef} />

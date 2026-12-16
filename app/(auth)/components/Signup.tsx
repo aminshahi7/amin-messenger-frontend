@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
+import ProfilePicturePicker from "@/app/components/ProfilePicturePicker";
 
 
 export default function Signup(){
@@ -11,6 +12,7 @@ export default function Signup(){
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [isWaitingForServer, setIsWaitingForServer] = useState(false);
+    const [profilePicture, setProfilePicture] = useState<File | null>(null);
 
     const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -28,14 +30,19 @@ export default function Signup(){
             email: data.get("email"),
             password: data.get("password"),
         };
+        const requestData = new FormData();
+        requestData.append(
+            "user",
+            new Blob([JSON.stringify(user)], { type: "application/json" }),
+        );
+        if (profilePicture) {
+            requestData.append("profilePicture", profilePicture);
+        }
 
         try {
             const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/api/signup", {
                 method: "POST",
-                headers: {
-                    "Content-Type" : "application/json"
-                },
-                body: JSON.stringify(user)
+                body: requestData
             });
 
             setIsWaitingForServer(false);
@@ -177,22 +184,7 @@ export default function Signup(){
                         className="w-full rounded-xl border border-slate-700 bg-slate-800/          70 px-4 py-3 text-white placeholder:text-slate-500 outline-none         transition duration-200 focus:border-blue-500 focus:ring-2          focus:ring-blue-500/20"
                     />
                 </div>
-                <div className="space-y-2">
-                    <label
-                        htmlFor="profilePicture"
-                        className="text-sm font-medium text-slate-300"
-                    >
-                        Profilbild
-                    </label>
-
-                    <input
-                        id="profilePicture"
-                        type="file"
-                        name="profilePicture"
-                        accept="image/png, image/jpeg, image/webp"
-                        className="w-full cursor-pointer rounded-xl border border-slate-700 bg-slate-800/70 text-sm text-slate-300 file:mr-4 file:border-0 file:bg-blue-600 file:px-4 file:py-3 file:font-semibold file:text-white hover:file:bg-blue-500"
-                    />
-                </div>
+                <ProfilePicturePicker onChange={setProfilePicture} />
 
                 {/* Submit Button */}
                 <button
