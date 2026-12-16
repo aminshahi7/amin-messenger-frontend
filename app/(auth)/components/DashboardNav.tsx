@@ -88,6 +88,9 @@ export default function DashboardNav() {
       }
 
       const conversation = (await response.json()) as { id: number };
+      setSearch("");
+      setIsSearchOpen(false);
+      searchTriggerRef.current?.focus();
       router.push(`/dashboard/chats/conversation/${conversation.id}`);
     } catch (openError) {
       console.error("Could not open conversation:", openError);
