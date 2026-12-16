@@ -14,6 +14,12 @@ type ChatMessage = {
   readAt: string | null;
 };
 
+type ConversationSummary = {
+  id: number;
+  contactFirstName: string;
+  contactOnline: boolean;
+};
+
 function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
   const messages = new Map(current.map((message) => [message.id, message]));
   incoming.forEach((message) => messages.set(message.id, message));
@@ -31,6 +37,8 @@ type Props = {
 export default function ConversationClient({ conversationId }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [currentUserEmail, setCurrentUserEmail] = useState("");
+  const [contactFirstName, setContactFirstName] = useState("");
+  const [contactOnline, setContactOnline] = useState<boolean | null>(null);
   const [content, setContent] = useState("");
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -38,6 +46,55 @@ export default function ConversationClient({ conversationId }: Props) {
   const clientRef = useRef<Client | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const currentUserEmailRef = useRef("");
+
+  useEffect(() => {
+    let active = true;
+
+    const refreshContactStatus = async () => {
+      try {
+        const response = await fetch(
+          "https://amin-messenger-backend-1-1.onrender.com/chat/conversations",
+          { credentials: "include" },
+        );
+        if (!response.ok) {
+          throw new Error("Online-Status konnte nicht geladen werden.");
+        }
+
+        const conversations = (await response.json()) as ConversationSummary[];
+        const conversation = conversations.find(
+          (item) => item.id === Number(conversationId),
+        );
+        if (!conversation) {
+          throw new Error("Chat konnte nicht gefunden werden.");
+        }
+
+        if (active) {
+          setContactFirstName(conversation.contactFirstName);
+          setContactOnline(conversation.contactOnline);
+        }
+      } catch (statusError) {
+        console.error("Could not load contact online status:", statusError);
+        if (active) {
+          setError(
+            statusError instanceof Error
+              ? statusError.message
+              : "Online-Status konnte nicht geladen werden.",
+          );
+        }
+      }
+    };
+
+    void refreshContactStatus();
+    const statusRefreshInterval = window.setInterval(
+      () => void refreshContactStatus(),
+      15000,
+    );
+
+    return () => {
+      active = false;
+      window.clearInterval(statusRefreshInterval);
+    };
+  }, [conversationId]);
 
   useEffect(() => {
     let active = true;
@@ -195,9 +252,15 @@ export default function ConversationClient({ conversationId }: Props) {
     <>
     <main className="mx-auto flex h-[calc(100dvh-9.5rem)] w-full max-w-3xl flex-col p-4">
       <header className="border-b border-gray-200 pb-3">
-        <h1 className="text-xl font-semibold text-gray-900">Chat</h1>
+        <h1 className="text-xl font-semibold text-gray-900">
+          {contactFirstName || "Chat"}
+        </h1>
         <p className="text-sm text-gray-500">
-          {connected ? "Verbunden" : "Verbindung wird hergestellt …"}
+          {contactOnline === null
+            ? "Status wird geladen …"
+            : contactOnline
+              ? "Online"
+              : "Offline"}
         </p>
       </header>
 
