@@ -46,10 +46,22 @@ export default function Signup(){
             });
 
             setIsWaitingForServer(false);
-            const result = await response.json();
-
             if (!response.ok) {
-                alert(result.message);
+                let errorMessage = `Registrierung fehlgeschlagen (HTTP ${response.status}).`;
+                try {
+                    const result: unknown = await response.json();
+                    if (result && typeof result === "object") {
+                        const body = result as { message?: unknown; detail?: unknown };
+                        if (typeof body.message === "string") {
+                            errorMessage = body.message;
+                        } else if (typeof body.detail === "string") {
+                            errorMessage = body.detail;
+                        }
+                    }
+                } catch {
+                    // Some backend errors, such as 401, have no response body.
+                }
+                alert(errorMessage);
                 return;
             }
 
