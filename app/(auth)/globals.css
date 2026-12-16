@@ -11,6 +11,15 @@ body {
   min-height: 100vh;
 }
 
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 main {
   flex: 1;
 }

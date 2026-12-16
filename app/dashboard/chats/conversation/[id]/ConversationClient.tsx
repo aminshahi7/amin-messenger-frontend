@@ -193,7 +193,7 @@ export default function ConversationClient({ conversationId }: Props) {
 
   return (
     <>
-    <main className="mx-auto flex h-[calc(100vh-5rem)] w-full max-w-3xl flex-col p-4">
+    <main className="mx-auto flex h-[calc(100dvh-9.5rem)] w-full max-w-3xl flex-col p-4">
       <header className="border-b border-gray-200 pb-3">
         <h1 className="text-xl font-semibold text-gray-900">Chat</h1>
         <p className="text-sm text-gray-500">
@@ -204,7 +204,7 @@ export default function ConversationClient({ conversationId }: Props) {
       <section
         aria-live="polite"
         aria-label="Nachrichten"
-        className="flex-1 space-y-3 overflow-y-auto py-4"
+        className="hide-scrollbar flex-1 space-y-3 overflow-y-auto py-4"
       >
         {!loading && messages.length === 0 && (
           <p className="text-center text-sm text-gray-500">
