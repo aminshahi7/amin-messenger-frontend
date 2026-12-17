@@ -45,7 +45,7 @@ export default function SettingPage() {
   }
 
   return (
-    <main className="min-h-full bg-slate-50 px-4 py-8 text-slate-900 transition-colors sm:px-6 lg:px-8">
+    <main className="min-h-full bg-green-200 px-4 py-8 text-slate-900 transition-colors sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
