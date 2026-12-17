@@ -361,9 +361,21 @@ export default function ConversationClient({ conversationId }: Props) {
         <button
           type="submit"
           disabled={!connected || !content.trim()}
-          className="rounded-xl bg-blue-600 px-5 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label="Send message"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Send
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5"
+          >
+            <path d="M12 19V5m-7 7 7-7 7 7" />
+          </svg>
         </button>
       </form>
     </main>
