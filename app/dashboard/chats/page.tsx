@@ -11,7 +11,6 @@ type ConversationSummary = {
   contactProfilePictureUrl: string | null;
   contactOnline: boolean;
   lastMessageContent: string | null;
-  lastMessageCreatedAt: string | null;
   lastMessageFromContact: boolean;
   lastMessageReadAt: string | null;
   unreadCount: number;
@@ -147,11 +146,6 @@ export default function ChatsPage() {
                     </span>
                   )}
                 </span>
-                {conversation.lastMessageCreatedAt && (
-                  <time className="mt-1 block truncate text-xs text-gray-400">
-                    {new Date(conversation.lastMessageCreatedAt).toLocaleString("en")}
-                  </time>
-                )}
                 <span className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
                   <span
                     aria-hidden="true"
