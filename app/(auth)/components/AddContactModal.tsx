@@ -57,7 +57,7 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
         );
 
         if (!response.ok) {
-          throw new Error("Kontakte konnten nicht geladen werden.");
+          throw new Error("Contacts could not be loaded.");
         }
 
         const data = (await response.json()) as ContactType[];
@@ -68,7 +68,7 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
           setContactsError(
             error instanceof Error
               ? error.message
-              : "Kontakte konnten nicht geladen werden.",
+              : "Contacts could not be loaded.",
           );
         }
       } finally {
@@ -105,10 +105,10 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
         onAdd();
         onClose();
       } else {
-        console.log("Contact konnte nicht hinzugefügt werden");
+        console.log("Could not add contact");
       }
     } catch (error) {
-      console.log("Fehler:", error);
+      console.log("Error:", error);
     } finally {
       setIsSubmitting(false);
     }
@@ -136,7 +136,7 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             type="text"
-            placeholder="search e-mail..."
+            placeholder="Search by email..."
             className="w-full rounded-lg border p-3"
           />
 
@@ -167,7 +167,7 @@ export default function AddContactModal({ onClose, onAdd }: Props) {
                 ))
               ) : (
                 <li className="px-3 py-2 text-sm text-gray-500">
-                  Keine Kontakte gefunden.
+                  No contacts found.
                 </li>
               )}
             </ul>

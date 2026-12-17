@@ -5,12 +5,12 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: "Amin Messenger Homepage",
-  description: "Ein neuer Messenger, wo man miteinander chatten kann.",
+  description: "A new messenger where you can chat with each other.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html className="bg-green-200" lang="de">
+    <html className="bg-green-200" lang="en">
       <body>
         <header>
           <Navbar />

@@ -62,7 +62,7 @@ export default function ConversationClient({ conversationId }: Props) {
           { credentials: "include" },
         );
         if (!response.ok) {
-          throw new Error("Online-Status konnte nicht geladen werden.");
+          throw new Error("Could not load online status.");
         }
 
         const conversations = (await response.json()) as ConversationSummary[];
@@ -70,7 +70,7 @@ export default function ConversationClient({ conversationId }: Props) {
           (item) => item.id === Number(conversationId),
         );
         if (!conversation) {
-          throw new Error("Chat konnte nicht gefunden werden.");
+          throw new Error("Chat not found.");
         }
 
         if (active) {
@@ -84,7 +84,7 @@ export default function ConversationClient({ conversationId }: Props) {
           setError(
             statusError instanceof Error
               ? statusError.message
-              : "Online-Status konnte nicht geladen werden.",
+              : "Could not load online status.",
           );
         }
       }
@@ -110,7 +110,7 @@ export default function ConversationClient({ conversationId }: Props) {
         { method: "POST", credentials: "include" },
       );
       if (!response.ok) {
-        throw new Error("Gelesene Nachrichten konnten nicht aktualisiert werden.");
+        throw new Error("Could not update read messages.");
       }
 
       const readMessages = (await response.json()) as ChatMessage[];
@@ -147,7 +147,7 @@ export default function ConversationClient({ conversationId }: Props) {
                       setError(
                         readError instanceof Error
                           ? readError.message
-                          : "Gelesene Nachrichten konnten nicht aktualisiert werden.",
+                          : "Could not update read messages.",
                       );
                     }
                   });
@@ -155,7 +155,7 @@ export default function ConversationClient({ conversationId }: Props) {
               }
             } catch (parseError) {
               console.error("Could not read incoming chat message:", parseError);
-              if (active) setError("Eine empfangene Nachricht konnte nicht gelesen werden.");
+              if (active) setError("Could not read an incoming message.");
             }
           },
         );
@@ -165,12 +165,12 @@ export default function ConversationClient({ conversationId }: Props) {
             `https://amin-messenger-backend-1-1.onrender.com/chat/conversations/${conversationId}/messages`,
             { credentials: "include" },
           ).then(async (response) => {
-            if (!response.ok) throw new Error("Nachrichten konnten nicht geladen werden.");
+            if (!response.ok) throw new Error("Could not load messages.");
             return response.json() as Promise<ChatMessage[]>;
           }),
           fetch("https://amin-messenger-backend-1-1.onrender.com/dashboard", { credentials: "include" })
             .then(async (response) => {
-              if (!response.ok) throw new Error("Benutzerprofil konnte nicht geladen werden.");
+              if (!response.ok) throw new Error("Could not load user profile.");
               return response.json() as Promise<{
                 email: string;
                 profilePictureUrl: string | null;
@@ -192,7 +192,7 @@ export default function ConversationClient({ conversationId }: Props) {
                 setError(
                   readError instanceof Error
                     ? readError.message
-                    : "Gelesene Nachrichten konnten nicht aktualisiert werden.",
+                    : "Could not update read messages.",
                 );
               }
             }
@@ -203,7 +203,7 @@ export default function ConversationClient({ conversationId }: Props) {
             setError(
               loadError instanceof Error
                 ? loadError.message
-                : "Der Chat konnte nicht geladen werden.",
+                : "Could not load the chat.",
             );
             setLoading(false);
           });
@@ -217,14 +217,14 @@ export default function ConversationClient({ conversationId }: Props) {
       onWebSocketError: (socketError) => {
         console.error("Chat WebSocket error:", socketError);
         if (active) {
-          setError("Verbindung zum Chat fehlgeschlagen. Erneuter Versuch läuft …");
+          setError("Chat connection failed. Retrying …");
           setLoading(false);
         }
       },
       onStompError: (frame) => {
         console.error("Chat STOMP error:", frame.headers.message);
         if (active) {
-          setError(frame.headers.message || "Der Chatserver hat die Verbindung abgelehnt.");
+          setError(frame.headers.message || "The chat server rejected the connection.");
           setLoading(false);
         }
       },
@@ -273,7 +273,7 @@ export default function ConversationClient({ conversationId }: Props) {
           </h1>
           <p className="text-sm text-gray-500">
             {contactOnline === null
-              ? "Status wird geladen …"
+              ? "Loading status …"
               : contactOnline
                 ? "Online"
                 : "Offline"}
@@ -283,12 +283,12 @@ export default function ConversationClient({ conversationId }: Props) {
 
       <section
         aria-live="polite"
-        aria-label="Nachrichten"
+        aria-label="Messages"
         className="hide-scrollbar flex-1 space-y-3 overflow-y-auto py-4"
       >
         {!loading && messages.length === 0 && (
           <p className="text-center text-sm text-gray-500">
-            Noch keine Nachrichten. Schreib die erste Nachricht.
+            No messages yet. Send the first one.
           </p>
         )}
         {messages.map((message) => {
@@ -315,13 +315,13 @@ export default function ConversationClient({ conversationId }: Props) {
                 }`}
               >
                 <p className="mb-1 text-xs opacity-75">
-                  {ownMessage ? "Du" : message.senderFirstName}
+                  {ownMessage ? "You" : message.senderFirstName}
                   {" · "}
                   {new Date(message.createdAt).toLocaleString()}
                   {ownMessage && (
                     <span
-                      aria-label={message.readAt ? "Gelesen" : "Zugestellt"}
-                      title={message.readAt ? "Gelesen" : "Zugestellt"}
+                      aria-label={message.readAt ? "Read" : "Delivered"}
+                      title={message.readAt ? "Read" : "Delivered"}
                       className={`ml-2 inline-flex align-middle ${
                         message.readAt ? "text-sky-300" : "text-gray-300"
                       }`}
@@ -336,7 +336,7 @@ export default function ConversationClient({ conversationId }: Props) {
               </article>
               {ownMessage && (
                 <UserAvatar
-                  name="Du"
+                  name="You"
                   src={currentUserProfilePictureUrl}
                   className="h-8 w-8"
                 />
@@ -354,8 +354,8 @@ export default function ConversationClient({ conversationId }: Props) {
           value={content}
           onChange={(event) => setContent(event.target.value)}
           maxLength={10000}
-          placeholder="Nachricht schreiben …"
-          aria-label="Nachricht"
+          placeholder="Write a message …"
+          aria-label="Message"
           className="min-w-0 flex-1 rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-blue-500"
         />
         <button
@@ -363,7 +363,7 @@ export default function ConversationClient({ conversationId }: Props) {
           disabled={!connected || !content.trim()}
           className="rounded-xl bg-blue-600 px-5 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Senden
+          Send
         </button>
       </form>
     </main>

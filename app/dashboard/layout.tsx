@@ -1,6 +1,7 @@
 import "../(auth)/globals.css";
 import DashboardNav from "../(auth)/components/DashboardNav";
 import DashboardBottomNav from "./DashboardBottomNav";
+import { DashboardThemeProvider } from "./DashboardThemeProvider";
 
 export default function RootLayout({
   children,
@@ -8,18 +9,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html className="bg-green-200 text-black" lang="de">
+    <html className="bg-green-200 text-black" lang="en">
       <body className="bg-white text-black">
+        <DashboardThemeProvider>
+          <header>
+            <DashboardNav />
+          </header>
 
-        <header>
-          <DashboardNav />
-        </header>
+          <main className="h-[calc(100dvh-9.5rem)] flex-none overflow-y-auto">
+            {children}
+          </main>
 
-        <main className="h-[calc(100dvh-9.5rem)] flex-none overflow-y-auto">
-          {children}
-        </main>
-
-        <DashboardBottomNav />
+          <DashboardBottomNav />
+        </DashboardThemeProvider>
       </body>
     </html>
   );

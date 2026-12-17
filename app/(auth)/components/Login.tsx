@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Image from "next/image";
 
 export default function Login() {
   const router = useRouter();
@@ -24,14 +25,17 @@ export default function Login() {
     };
 
     try {
-      const response = await fetch("https://amin-messenger-backend-1-1.onrender.com/api/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "https://amin-messenger-backend-1-1.onrender.com/api/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(data),
         },
-        credentials: "include",
-        body: JSON.stringify(data),
-      });
+      );
 
       setIsWaitingForServer(false);
       const text = await response.text();
@@ -42,14 +46,14 @@ export default function Login() {
       console.log("Response:", result);
 
       if (!response.ok) {
-        throw new Error(result?.message || "Login fehlgeschlagen");
+        throw new Error(result?.message || "Login failed");
       }
 
       console.log("Login erfolgreich:", result);
 
       router.push("/dashboard");
     } catch (error) {
-      console.error("Fehler beim Login:", error);
+      console.error("Login error:", error);
     } finally {
       setIsLoading(false);
       setIsWaitingForServer(false);
@@ -58,6 +62,17 @@ export default function Login() {
 
   return (
     <main>
+      <div className="flex justify-center">
+        <div className="text-6xl text-blue-600">
+          <Image
+            loading="eager"
+            src="/messenger-logo.png"
+            alt="AminMessenger Logo"
+            width={160}
+            height={160}
+          />
+        </div>
+      </div>
       <div className="flex m-15items-center justify-center  bg-green-200 px-4">
         <form
           onSubmit={onSubmit}
@@ -80,7 +95,7 @@ export default function Login() {
               htmlFor="email"
               className="text-sm font-medium text-slate-300"
             >
-              E-Mail
+              Email
             </label>
 
             <input
@@ -99,7 +114,7 @@ export default function Login() {
               htmlFor="password"
               className="text-sm font-medium text-slate-300"
             >
-              Passwort 
+              Password
             </label>
 
             <input

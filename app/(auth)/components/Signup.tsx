@@ -47,7 +47,7 @@ export default function Signup(){
 
             setIsWaitingForServer(false);
             if (!response.ok) {
-                let errorMessage = `Registrierung fehlgeschlagen (HTTP ${response.status}).`;
+                let errorMessage = `Sign-up failed (HTTP ${response.status}).`;
                 try {
                     const result: unknown = await response.json();
                     if (result && typeof result === "object") {
@@ -66,10 +66,10 @@ export default function Signup(){
             }
 
             router.push("/login");
-            console.log("Registrierung erfolgreich");
+            console.log("Sign-up successful");
         } catch (error) {
-            console.error("Registrierung fehlgeschlagen:", error);
-            alert("Registrierung fehlgeschlagen. Bitte versuche es erneut.");
+            console.error("Sign-up failed:", error);
+            alert("Sign-up failed. Please try again.");
         } finally {
             setIsLoading(false);
             setIsWaitingForServer(false);
@@ -97,7 +97,7 @@ export default function Signup(){
                     </h1>
 
                     <p className="mt-2 text-xs text-slate-400">
-                    Erstelle deinen Account bei AminMessenger
+                    Create your AminMessenger account
                     </p>
                 </div>
 
@@ -114,7 +114,7 @@ export default function Signup(){
                         id="username"
                         type="text"
                         name="username"
-                        placeholder="Dein Benutzername"
+                        placeholder="Your username"
                         required
                         className="w-full rounded-xl border border-slate-700 bg-slate-800/          70 px-4 py-3 text-white placeholder:text-slate-500 outline-none         transition duration-200 focus:border-blue-500 focus:ring-2          focus:ring-blue-500/20"
                     />
@@ -133,7 +133,7 @@ export default function Signup(){
                         id="firstname"
                         type="text"
                         name="firstname"
-                        placeholder="Dein VorName"
+                        placeholder="Your first name"
                         required
                         className="w-full rounded-xl border border-slate-700 bg-slate-800/          70 px-4 py-3 text-white placeholder:text-slate-500 outline-none         transition duration-200 focus:border-blue-500 focus:ring-2          focus:ring-blue-500/20"
                     />
@@ -152,7 +152,7 @@ export default function Signup(){
                         id="lastname"
                         type="text"
                         name="lastname"
-                        placeholder="Dein NachName"
+                        placeholder="Your last name"
                         required
                         className="w-full rounded-xl border border-slate-700 bg-slate-800/          70 px-4 py-3 text-white placeholder:text-slate-500 outline-none         transition duration-200 focus:border-blue-500 focus:ring-2          focus:ring-blue-500/20"
                     />
@@ -164,7 +164,7 @@ export default function Signup(){
                         htmlFor="email"
                         className="text-sm font-medium text-slate-300"
                     >
-                        E-Mail
+                        Email
                     </label>
 
                     <input
@@ -183,14 +183,14 @@ export default function Signup(){
                         htmlFor="password"
                         className="text-sm font-medium text-slate-300"
                     >
-                        Passwort
+                        Password
                     </label>
 
                     <input
                         id="password"
                         type="password"
                         name="password"
-                        placeholder="Mindestens 8 Zeichen"
+                        placeholder="At least 8 characters"
                         minLength={8}
                         required
                         className="w-full rounded-xl border border-slate-700 bg-slate-800/          70 px-4 py-3 text-white placeholder:text-slate-500 outline-none         transition duration-200 focus:border-blue-500 focus:ring-2          focus:ring-blue-500/20"
@@ -212,7 +212,7 @@ export default function Signup(){
                   />
                 ) : (
                   <>
-                    Registrieren
+                    Sign up
                     <span className="transition-transform duration-200 group-hover:translate-x-1">
                       →
                     </span>
@@ -229,18 +229,18 @@ export default function Signup(){
                             aria-hidden="true"
                             className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-blue-400"
                         />
-                        Wait until the server is turned on.
+                        Please wait for the server to start.
                     </p>
                 )}
 
                 {/* Footer */}
                 <p className="text-center text-sm text-slate-400">
-                Bereits registriert?{" "}
+                Already have an account?{" "}
                 <a
                     href="/login"
                     className="font-medium text-blue-400 transition             hover:text-blue-300"
                 >
-                    Jetzt anmelden
+                    Log in
                 </a>
                 </p>
 

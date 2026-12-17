@@ -73,7 +73,7 @@ export default function Contact({
             void handleDelete(email);
           }}
           className="shrink-0 rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed"
-          title={isDeleting ? "Kontakt wird gelöscht" : "Delete contact"}
+          title={isDeleting ? "Deleting contact" : "Delete contact"}
         >
           {isDeleting ? (
             <LoadingSpinner

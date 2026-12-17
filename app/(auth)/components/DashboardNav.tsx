@@ -56,7 +56,7 @@ export default function DashboardNav() {
         );
 
         if (!response.ok) {
-          throw new Error("Kontakte konnten nicht geladen werden.");
+          throw new Error("Contacts could not be loaded.");
         }
 
 
@@ -68,7 +68,7 @@ export default function DashboardNav() {
           setError(
             loadError instanceof Error
               ? loadError.message
-              : "Kontakte konnten nicht geladen werden.",
+              : "Contacts could not be loaded.",
           );
         }
       }
@@ -91,7 +91,7 @@ export default function DashboardNav() {
           { credentials: "include" },
         );
         if (!response.ok) {
-          throw new Error("Benutzerprofil konnte nicht geladen werden.");
+          throw new Error("User profile could not be loaded.");
         }
 
         const user = (await response.json()) as CurrentUser;
@@ -101,10 +101,14 @@ export default function DashboardNav() {
       }
     };
 
+    const handleProfileUpdated = () => void loadCurrentUser();
+
     void loadCurrentUser();
+    window.addEventListener("amin-messenger:profile-updated", handleProfileUpdated);
 
     return () => {
       active = false;
+      window.removeEventListener("amin-messenger:profile-updated", handleProfileUpdated);
     };
   }, []);
 
@@ -122,7 +126,7 @@ export default function DashboardNav() {
       );
 
       if (!response.ok) {
-        throw new Error("Der Chat konnte nicht geöffnet werden.");
+        throw new Error("Could not open the chat.");
       }
 
       const conversation = (await response.json()) as { id: number };
@@ -135,7 +139,7 @@ export default function DashboardNav() {
       setError(
         openError instanceof Error
           ? openError.message
-          : "Der Chat konnte nicht geöffnet werden.",
+          : "Could not open the chat.",
       );
     } finally {
       setOpeningContact(false);
@@ -259,7 +263,7 @@ export default function DashboardNav() {
                   </ul>
                 ) : (
                   <p className="p-3 text-sm text-gray-500">
-                    Keine Kontakte gefunden.
+                    No contacts found.
                   </p>
                 )}
               </div>

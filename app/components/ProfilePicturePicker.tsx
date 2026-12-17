@@ -70,14 +70,14 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       clearSelection();
-      setError("Bitte wähle ein JPEG-, PNG- oder WebP-Bild aus.");
+      setError("Please choose a JPEG, PNG, or WebP image.");
       event.target.value = "";
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
       clearSelection();
-      setError("Das Bild darf höchstens 5 MB groß sein.");
+      setError("The image must be no larger than 5 MB.");
       event.target.value = "";
       return;
     }
@@ -101,7 +101,7 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
     image.onerror = () => {
       if (image.src !== nextImageUrl) return;
       clearSelection();
-      setError("Das Bild konnte nicht geöffnet werden.");
+      setError("The image could not be opened.");
       if (inputRef.current) inputRef.current.value = "";
     };
     image.src = nextImageUrl;
@@ -167,7 +167,7 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
     canvas.height = 512;
     const context = canvas.getContext("2d");
     if (!context) {
-      setError("Der Bildausschnitt konnte nicht verarbeitet werden.");
+      setError("The image crop could not be processed.");
       return;
     }
 
@@ -184,7 +184,7 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
     );
     canvas.toBlob((blob) => {
       if (!blob) {
-        setError("Der Bildausschnitt konnte nicht verarbeitet werden.");
+        setError("The image crop could not be processed.");
         return;
       }
 
@@ -208,7 +208,7 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
   return (
     <div className="space-y-3">
       <label htmlFor="profilePicture" className="text-sm font-medium text-slate-300">
-        Profilbild (optional)
+        Profile picture (optional)
       </label>
       <input
         ref={inputRef}
@@ -222,11 +222,11 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
       {imageUrl && (
         <div className="space-y-3">
           <p className="text-xs text-slate-400">
-            Verschiebe das Bild im Quadrat und passe den Ausschnitt mit dem Regler an.
+            Drag the image inside the square and adjust the crop with the slider.
           </p>
           <div
             role="group"
-            aria-label="Quadratischen Profilbildausschnitt auswählen"
+            aria-label="Choose a square profile picture crop"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -237,7 +237,7 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
             {imageSize && (
               <Image
                 src={imageUrl}
-                alt="Vorschau des Profilbildausschnitts"
+                alt="Preview of the profile picture crop"
                 width={imageSize.width}
                 height={imageSize.height}
                 unoptimized
@@ -275,19 +275,19 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
               disabled={!imageSize}
               className="flex-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
             >
-              Quadratischen Ausschnitt übernehmen
+              Apply square crop
             </button>
             <button
               type="button"
               onClick={clearImage}
               className="rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800"
             >
-              Entfernen
+              Remove
             </button>
           </div>
           {cropApplied && (
             <p className="text-xs text-green-300" role="status">
-              Profilbild ist ausgewählt.
+              Profile picture selected.
             </p>
           )}
         </div>

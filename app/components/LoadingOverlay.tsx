@@ -18,7 +18,7 @@ export default function LoadingOverlay() {
   return createPortal(
     <div
       role="status"
-      aria-label="Laden"
+      aria-label="Loading"
       aria-live="polite"
       className="fixed inset-0 z-[100] flex items-center justify-center bg-gray-400/40 backdrop-blur-sm"
     >

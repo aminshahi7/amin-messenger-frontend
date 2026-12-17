@@ -44,7 +44,7 @@ export default function ChatsPage() {
         });
 
         if (!response.ok) {
-          throw new Error("Chats konnten nicht geladen werden.");
+          throw new Error("Chats could not be loaded.");
         }
 
         const data = (await response.json()) as ConversationSummary[];
@@ -55,7 +55,7 @@ export default function ChatsPage() {
           setError(
             error instanceof Error
               ? error.message
-              : "Chats konnten nicht geladen werden.",
+              : "Chats could not be loaded.",
           );
         }
       } finally {
@@ -87,7 +87,7 @@ export default function ChatsPage() {
       {loading && <LoadingOverlay />}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {!loading && !error && conversations.length === 0 && (
-        <p className="text-sm text-gray-500">Noch keine Chats vorhanden.</p>
+        <p className="text-sm text-gray-500">No chats yet.</p>
       )}
       <ul>
         {conversations.map((conversation) => (
@@ -116,12 +116,12 @@ export default function ChatsPage() {
                   }`}
                 >
                   <span className="truncate">
-                    {conversation.lastMessageContent ?? "Noch keine Nachrichten"}
+                    {conversation.lastMessageContent ?? "No messages yet"}
                   </span>
                   {conversation.lastMessageContent && !conversation.lastMessageFromContact && (
                     <span
-                      aria-label={conversation.lastMessageReadAt ? "Gelesen" : "Zugestellt"}
-                      title={conversation.lastMessageReadAt ? "Gelesen" : "Zugestellt"}
+                      aria-label={conversation.lastMessageReadAt ? "Read" : "Delivered"}
+                      title={conversation.lastMessageReadAt ? "Read" : "Delivered"}
                       className={`inline-flex shrink-0 ${
                         conversation.lastMessageReadAt ? "text-sky-500" : "text-gray-400"
                       }`}
@@ -134,7 +134,7 @@ export default function ChatsPage() {
                 </span>
                 {conversation.lastMessageCreatedAt && (
                   <time className="mt-1 block truncate text-xs text-gray-400">
-                    {new Date(conversation.lastMessageCreatedAt).toLocaleString()}
+                    {new Date(conversation.lastMessageCreatedAt).toLocaleString("en")}
                   </time>
                 )}
                 <span className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">

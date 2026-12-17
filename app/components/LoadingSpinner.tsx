@@ -16,7 +16,7 @@ export default function LoadingSpinner({
   return (
     <span
       role="status"
-      aria-label="Laden"
+      aria-label="Loading"
       className={`inline-flex items-center ${className}`}
     >
       <span

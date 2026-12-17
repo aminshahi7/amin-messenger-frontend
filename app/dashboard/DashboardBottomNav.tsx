@@ -27,7 +27,7 @@ function BottomNav({ pathname }: { pathname: string | null }) {
 
   return (
     <nav
-      aria-label="Dashboard-Navigation"
+      aria-label="Dashboard navigation"
       className="fixed bottom-3 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-2xl border border-gray-200 bg-white/95 p-2 shadow-lg backdrop-blur"
     >
       <div className="relative grid grid-cols-3 gap-2">
@@ -43,7 +43,7 @@ function BottomNav({ pathname }: { pathname: string | null }) {
         )}
         <Link
           href="/dashboard/contacts"
-          aria-label="Kontakte"
+          aria-label="Contacts"
           aria-current={isActive("/dashboard/contacts") ? "page" : undefined}
           className={`${linkClassName} ${activeClassName("/dashboard/contacts")}`}
         >
@@ -61,7 +61,7 @@ function BottomNav({ pathname }: { pathname: string | null }) {
               d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12 0v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
             />
           </svg>
-          <span className="whitespace-nowrap text-[11px]">Kontakte</span>
+          <span className="whitespace-nowrap text-[11px]">Contacts</span>
         </Link>
 
         <Link
@@ -89,7 +89,7 @@ function BottomNav({ pathname }: { pathname: string | null }) {
 
         <Link
           href="/dashboard/setting"
-          aria-label="Einstellungen"
+          aria-label="Settings"
           aria-current={isActive("/dashboard/setting") ? "page" : undefined}
           className={`${linkClassName} ${activeClassName("/dashboard/setting")}`}
         >
@@ -108,7 +108,7 @@ function BottomNav({ pathname }: { pathname: string | null }) {
             />
             <circle cx="12" cy="12.5" r="2.5" />
           </svg>
-          <span className="whitespace-nowrap text-[11px]">Einstellungen</span>
+          <span className="whitespace-nowrap text-[11px]">Settings</span>
         </Link>
       </div>
     </nav>

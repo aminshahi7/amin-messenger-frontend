@@ -44,7 +44,7 @@ export default function Navbar() {
         {/* Mobile Menu Button */}
         <button
           type="button"
-          aria-label="Navigation öffnen"
+          aria-label="Open navigation"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
           className="rounded-lg p-2 text-gray-700 transition hover:bg-gray-100 md:hidden"
