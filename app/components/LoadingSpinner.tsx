@@ -5,8 +5,8 @@ type LoadingSpinnerProps = {
 
 const spinnerSizes = {
   sm: "h-4 w-4 border-2",
-  md: "h-8 w-8 border-4",
-  lg: "h-12 w-12 border-4",
+  md: "h-7 w-7 border-[3px]",
+  lg: "h-11 w-11 border-4",
 };
 
 export default function LoadingSpinner({
@@ -17,12 +17,9 @@ export default function LoadingSpinner({
     <span
       role="status"
       aria-label="Loading"
-      className={`inline-flex items-center ${className}`}
+      className={`inline-flex items-center justify-center ${className || "text-accent"}`}
     >
-      <span
-        aria-hidden="true"
-        className={`${spinnerSizes[size]} shrink-0 animate-spin rounded-full border-gray-300 border-t-blue-600`}
-      />
+      <span aria-hidden="true" className={`spinner-ring ${spinnerSizes[size]}`} />
     </span>
   );
 }

@@ -1,7 +1,21 @@
 import "../(auth)/globals.css";
+import { Geist, Geist_Mono } from "next/font/google";
 import DashboardNav from "../(auth)/components/DashboardNav";
 import DashboardBottomNav from "./DashboardBottomNav";
 import { DashboardThemeProvider } from "./DashboardThemeProvider";
+import AmbientBackground from "@/app/components/AmbientBackground";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const themeInitScript = `(function(){try{if(window.localStorage.getItem("amin-messenger-theme")==="dark"){document.documentElement.dataset.theme="dark";}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -9,16 +23,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html className="bg-green-200 text-black" lang="en">
-      <body className="bg-white text-black">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className="relative flex min-h-dvh flex-col">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <DashboardThemeProvider>
-          <header>
+          <AmbientBackground />
+          <header className="sticky top-0 z-40">
             <DashboardNav />
           </header>
 
-          <main className="h-[calc(100dvh-9.5rem)] flex-none overflow-y-auto pb-24">
-            {children}
-          </main>
+          <main className="flex flex-1 flex-col">{children}</main>
 
           <DashboardBottomNav />
         </DashboardThemeProvider>

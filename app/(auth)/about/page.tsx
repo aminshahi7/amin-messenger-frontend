@@ -1,5 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrandMark } from "@/app/components/Brand";
+import {
+  IconArrowRight,
+  IconCheck,
+  IconCheckCheck,
+  IconMoon,
+  IconSend,
+  IconSparkles,
+  IconUsers,
+  IconZap,
+} from "@/app/components/icons";
 
 export const metadata: Metadata = {
   title: "About | Amin Messenger",
@@ -13,53 +24,46 @@ const features = [
     title: "Your people, within reach",
     description:
       "Find your contacts and open a conversation without getting in the way of what matters: catching up.",
-    icon: (
-      <>
-        <circle cx="9" cy="8" r="3" />
-        <path d="M3.5 19a5.5 5.5 0 0 1 11 0m2-8a3 3 0 0 0 0-6m1 8a5 5 0 0 1 3 4.5" />
-      </>
-    ),
+    icon: IconUsers,
   },
   {
     number: "02",
     title: "Conversations that keep flowing",
     description:
       "Pick up where you left off, see when a contact is online, and keep track of the latest messages.",
-    icon: (
-      <>
-        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" />
-        <path d="M8 11h.01M12 11h.01M16 11h.01" />
-      </>
-    ),
+    icon: IconZap,
   },
   {
     number: "03",
     title: "A look that feels like yours",
     description:
       "Choose light or dark mode and make the messenger comfortable to use, day or night.",
-    icon: (
-      <>
-        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
-        <path d="m16 3 .6 1.4L18 5l-1.4.6L16 7l-.6-1.4L14 5l1.4-.6L16 3Z" />
-      </>
-    ),
+    icon: IconMoon,
   },
+];
+
+const essentials = [
+  "Real-time messaging",
+  "Contact search",
+  "Read receipts",
+  "Light & dark mode",
 ];
 
 export default function AboutPage() {
   return (
-    <main className="min-h-full bg-green-200 px-4 pb-24 pt-10 text-slate-900 sm:px-6 sm:pt-14 lg:px-8">
+    <main className="relative flex-1 px-4 pb-20 pt-8 text-ink sm:px-6 sm:pt-12 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <section className="grid items-center gap-12 pb-16 pt-6 md:grid-cols-[1.05fr_0.95fr] md:gap-16 md:pb-24">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-emerald-900/10 bg-white/70 px-4 py-2 text-sm font-semibold text-emerald-900 shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+        <section className="grid items-center gap-12 pb-16 pt-4 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:pb-24">
+          <div className="animate-rise">
+            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-4 py-1.5 text-xs font-semibold text-ink-soft shadow-[var(--shadow-soft)] backdrop-blur">
+              <IconSparkles className="h-3.5 w-3.5 text-accent" />
               A little more connected
             </p>
-            <h1 className="mt-6 max-w-2xl text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-              Good conversations deserve a space of their own.
+            <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]">
+              Good conversations deserve a{" "}
+              <span className="text-gradient">space of their own.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-slate-700 sm:text-lg sm:leading-8">
+            <p className="mt-6 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
               Amin Messenger brings your contacts and conversations together in
               one simple place. Find your people, say hello, and pick up where
               you left off.
@@ -67,101 +71,118 @@ export default function AboutPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href="/signup"
-                className="rounded-xl bg-emerald-900 px-6 py-3 font-semibold text-white shadow-lg shadow-emerald-950/15 transition hover:-translate-y-0.5 hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-900/20"
+                className="btn-modern btn-primary-modern h-12 px-6 text-[0.95rem]"
               >
                 Get started
+                <IconArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/login"
-                className="rounded-xl border border-emerald-950/15 bg-white/70 px-6 py-3 font-semibold text-emerald-950 transition hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-900/20"
+                className="btn-modern btn-ghost-modern h-12 px-6 text-[0.95rem]"
               >
                 Log in
               </Link>
             </div>
+
+            <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2.5">
+              {essentials.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-1.5 text-xs font-medium text-muted"
+                >
+                  <span className="grid h-4 w-4 place-items-center rounded-full bg-accent-soft text-accent-ink">
+                    <IconCheck className="h-3 w-3" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
+          {/* Chat preview */}
           <div
             aria-hidden="true"
-            className="relative mx-auto w-full max-w-lg"
+            className="relative mx-auto w-full max-w-lg animate-rise"
+            style={{ animationDelay: "120ms" }}
           >
-            <div className="absolute -left-5 top-10 h-24 w-24 rounded-full bg-lime-300/80 blur-2xl sm:-left-8" />
-            <div className="absolute -right-4 bottom-8 h-32 w-32 rounded-full bg-emerald-400/40 blur-2xl" />
-            <div className="relative rounded-[2rem] border border-white/80 bg-white/75 p-4 shadow-2xl shadow-emerald-950/10 backdrop-blur sm:p-6">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="absolute -left-6 top-10 h-28 w-28 rounded-full bg-indigo-400/40 blur-3xl" />
+            <div className="absolute -right-4 bottom-10 h-36 w-36 rounded-full bg-fuchsia-400/35 blur-3xl" />
+
+            <div className="relative rounded-[2rem] border border-line bg-surface/80 p-4 shadow-[var(--shadow-lift)] backdrop-blur-xl sm:p-5">
+              <div className="flex items-center justify-between border-b border-line pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-lg font-bold text-emerald-800">
-                    A
-                  </div>
+                  <BrandMark className="h-11 w-11" />
                   <div>
-                    <p className="font-semibold text-slate-900">Your chats</p>
-                    <p className="text-xs text-slate-500">
-                      Good to see you again
-                    </p>
+                    <p className="text-sm font-semibold text-ink">Your chats</p>
+                    <p className="text-xs text-muted">Good to see you again</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-3 py-1 text-[11px] font-semibold text-success">
+                  <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-success" />
                   Online
                 </span>
               </div>
 
-              <div className="space-y-3 py-5">
-                <div className="flex items-end gap-2">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-800">
+              <div className="space-y-3.5 py-5">
+                <div className="flex items-end gap-2.5">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-xs font-semibold text-white">
                     M
-                  </div>
-                  <div className="max-w-[78%] rounded-2xl rounded-bl-md bg-slate-100 px-4 py-3 text-sm text-slate-700">
+                  </span>
+                  <div className="max-w-[78%] rounded-2xl rounded-bl-md border border-line bg-surface-2 px-4 py-2.5 text-sm text-ink-soft">
                     Hey! How have you been?
                   </div>
                 </div>
-                <div className="ml-auto max-w-[78%] rounded-2xl rounded-br-md bg-emerald-800 px-4 py-3 text-sm text-white">
+                <div className="ml-auto max-w-[78%] rounded-2xl rounded-br-md accent-gradient px-4 py-2.5 text-sm font-medium text-white shadow-[var(--shadow-glow)]">
                   Great, thanks! It&apos;s nice to catch up.
                 </div>
-                <div className="flex items-end gap-2">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-800">
+                <div className="flex items-end gap-2.5">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 text-xs font-semibold text-white">
                     M
-                  </div>
-                  <div className="max-w-[78%] rounded-2xl rounded-bl-md bg-slate-100 px-4 py-3 text-sm text-slate-700">
-                    Likewise. Talk soon?
+                  </span>
+                  <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-line bg-surface-2 px-4 py-3">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint [animation-delay:-0.3s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint [animation-delay:-0.15s]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-faint" />
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
-                <span className="flex-1 text-sm text-slate-400">
-                  Write a message...
-                </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-800 text-white">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    className="h-4 w-4"
-                  >
-                    <path
-                      d="m21 3-7.2 18-3.5-7.3L3 10.2 21 3Z"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path d="M10.3 13.7 15 9" strokeLinecap="round" />
-                  </svg>
+              <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2/70 px-4 py-2.5">
+                <span className="flex-1 text-sm text-faint">Write a message...</span>
+                <span className="accent-gradient grid h-9 w-9 place-items-center rounded-xl text-white shadow-[var(--shadow-glow)]">
+                  <IconSend className="h-4 w-4" />
                 </span>
               </div>
+            </div>
+
+            {/* Floating accents */}
+            <div className="glass animate-float absolute -right-3 top-16 hidden items-center gap-2 rounded-2xl border border-line px-3 py-2 shadow-[var(--shadow-lift)] sm:flex">
+              <IconCheckCheck className="h-4 w-4 text-accent" />
+              <span className="text-xs font-semibold text-ink">Read</span>
+            </div>
+            <div
+              className="glass animate-float absolute -bottom-9 -left-3 hidden items-center gap-2 rounded-2xl border border-line px-3 py-2 shadow-[var(--shadow-lift)] sm:flex"
+              style={{ animationDelay: "1.2s" }}
+            >
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-accent-soft text-accent-ink">
+                <IconUsers className="h-3.5 w-3.5" />
+              </span>
+              <span className="text-xs font-semibold text-ink">Stay connected</span>
             </div>
           </div>
         </section>
 
         <section
           aria-labelledby="about-features-heading"
-          className="rounded-[2rem] border border-white/80 bg-white/70 p-6 shadow-sm backdrop-blur sm:p-10 lg:p-12"
+          className="rounded-[2rem] border border-line bg-surface/75 p-6 shadow-[var(--shadow-soft)] backdrop-blur-xl sm:p-10 lg:p-12"
         >
           <div className="max-w-2xl">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-emerald-800">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent-ink">
               Made for everyday
             </p>
             <h2
               id="about-features-heading"
-              className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl"
+              className="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
             >
               The essentials, thoughtfully brought together.
             </h2>
@@ -171,31 +192,24 @@ export default function AboutPage() {
             {features.map((feature) => (
               <article
                 key={feature.number}
-                className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
+                className="group relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-1 hover:border-accent/35 hover:shadow-[var(--shadow-lift)]"
               >
-                <div className="flex items-center justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800">
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-6 w-6"
-                    >
-                      {feature.icon}
-                    </svg>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-accent/15 opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
+                />
+                <div className="relative flex items-center justify-between">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-accent-ink transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105">
+                    <feature.icon className="h-6 w-6" />
                   </span>
-                  <span className="text-sm font-semibold text-slate-300">
+                  <span className="font-mono text-xs font-semibold text-faint">
                     {feature.number}
                   </span>
                 </div>
-                <h3 className="mt-6 text-lg font-bold text-slate-900">
+                <h3 className="relative mt-6 text-lg font-semibold text-ink">
                   {feature.title}
                 </h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
+                <p className="relative mt-2 text-sm leading-6 text-muted">
                   {feature.description}
                 </p>
               </article>
@@ -203,19 +217,43 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="py-16 text-center sm:py-20">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-emerald-800">
-            Start with a hello
-          </p>
-          <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-            Your next good conversation is just around the corner.
-          </h2>
-          <Link
-            href="/signup"
-            className="mt-7 inline-flex rounded-xl bg-slate-950 px-6 py-3 font-semibold text-white shadow-lg shadow-slate-950/15 transition hover:-translate-y-0.5 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-950/20"
-          >
-            Join Amin Messenger
-          </Link>
+        <section className="pt-16 sm:pt-20">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-[linear-gradient(135deg,#312e81_0%,#4f46e5_40%,#7c3aed_68%,#c026d3_100%)] px-6 py-14 text-center text-white shadow-[var(--shadow-lift)] sm:px-12 sm:py-16">
+            <span
+              aria-hidden="true"
+              className="absolute -left-16 -top-20 h-64 w-64 rounded-full bg-white/15 blur-3xl"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-fuchsia-300/25 blur-3xl"
+            />
+            <span
+              aria-hidden="true"
+              className="pattern-grid absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_center,#000,transparent_75%)]"
+            />
+
+            <p className="relative font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">
+              Start with a hello
+            </p>
+            <h2 className="relative mx-auto mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+              Your next good conversation is just around the corner.
+            </h2>
+            <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/signup"
+                className="btn-modern h-12 rounded-2xl bg-white px-6 text-[0.95rem] text-indigo-950 shadow-xl shadow-indigo-950/25 hover:-translate-y-0.5 hover:bg-white/90"
+              >
+                Join Amin Messenger
+                <IconArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/login"
+                className="btn-modern h-12 rounded-2xl border border-white/25 bg-white/10 px-6 text-[0.95rem] text-white backdrop-blur hover:-translate-y-0.5 hover:bg-white/20"
+              >
+                Log in
+              </Link>
+            </div>
+          </div>
         </section>
       </div>
     </main>

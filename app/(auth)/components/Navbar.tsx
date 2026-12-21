@@ -2,97 +2,114 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import Brand from '@/app/components/Brand'
+import {
+  IconArrowRight,
+  IconClose,
+  IconMenu,
+} from '@/app/components/icons'
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/signup', label: 'Sign up' },
+]
 
 export default function Navbar() {
-
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-gray-200 bg-white/90 shadow-sm backdrop-blur-md rounded-2xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 ">
+    <nav className="px-3 pt-3 sm:px-5 sm:pt-4" aria-label="Main navigation">
+      <div className="mx-auto max-w-6xl">
+        <div className="glass flex items-center justify-between gap-3 rounded-2xl border border-line px-3 py-2.5 shadow-[var(--shadow-soft)] sm:px-4">
+          <Brand href="/" />
 
-        {/* Logo */}
-        <Link href="/" className="text-2xl font-bold tracking-tight text-blue-600">
-          Amin<span className="text-gray-900">Messenger</span>
-        </Link>
+          {/* Desktop Navigation */}
+          <div className="hidden items-center gap-0.5 rounded-full border border-line bg-surface-2/60 p-1 md:flex">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-full px-4 py-1.5 text-sm font-medium text-muted transition-all duration-200 hover:bg-surface hover:text-ink hover:shadow-[var(--shadow-soft)]"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
 
-        {/* Desktop Navigation */}
-        <div className="hidden items-center gap-8 md:flex">
-          <Link href="/" className="font-sans text-gray-700 transition hover:text-blue-600">
-            Home
-          </Link>
+          {/* Desktop Buttons */}
+          <div className="hidden items-center gap-2 md:flex">
+            <Link
+              href="/login"
+              className="btn-modern btn-ghost-modern h-10 px-5"
+            >
+              Log in
+            </Link>
+            <Link
+              href="/signup"
+              className="btn-modern btn-primary-modern h-10 px-5"
+            >
+              Get started
+              <IconArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
 
-          <Link href="/signup" className="font-sans text-gray-700 transition hover:text-blue-600">
-            Signup
-          </Link>
-
-          <Link href="/about" className="font-sans text-gray-700 transition hover:text-blue-600">
-            About
-          </Link>
-        </div>
-
-        {/* Desktop Button */}
-        <div className="hidden md:block">
-          <Link
-            href="/login"
-            className="rounded-xl bg-blue-600 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="icon-btn h-10 w-10 md:hidden"
           >
-            Login
-          </Link>
+            {menuOpen ? (
+              <IconClose className="h-5 w-5" />
+            ) : (
+              <IconMenu className="h-5 w-5" />
+            )}
+          </button>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          aria-label="Open navigation"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="rounded-lg p-2 text-gray-700 transition hover:bg-gray-100 md:hidden"
-        >
-          {menuOpen ? (
-            <span className="text-2xl">✕</span>
-          ) : (
-            <span className="text-2xl">☰</span>
-          )}
-        </button>
+        {/* Mobile Navigation */}
+        {menuOpen && (
+          <div
+            id="mobile-navigation"
+            className="glass-strong animate-pop mt-2 rounded-2xl border border-line p-2 shadow-[var(--shadow-lift)] md:hidden"
+          >
+            <div className="grid gap-1">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMenu}
+                  className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink"
+                >
+                  {link.label}
+                  <IconArrowRight className="h-4 w-4 text-faint" />
+                </Link>
+              ))}
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-2">
+              <Link
+                href="/login"
+                onClick={closeMenu}
+                className="btn-modern btn-ghost-modern h-11"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                onClick={closeMenu}
+                className="btn-modern btn-primary-modern h-11"
+              >
+                Sign up
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
-
-      {/* Mobile Navigation */}
-      {menuOpen && (
-        <div className="space-y-2 border-t border-gray-100 bg-white px-6 py-4 md:hidden">
-          <Link
-            href="/"
-            onClick={() => setMenuOpen(false)}
-            className="block rounded-lg px-3 py-2 font-sans text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-          >
-            Home
-          </Link>
-
-          <Link
-            href="/features"
-            onClick={() => setMenuOpen(false)}
-            className="block rounded-lg px-3 py-2 font-sans text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-          >
-            Features
-          </Link>
-
-          <Link
-            href="/about"
-            onClick={() => setMenuOpen(false)}
-            className="block rounded-lg px-3 py-2 font-sans text-gray-700 hover:bg-blue-50 hover:text-blue-600"
-          >
-            About
-          </Link>
-
-          <Link
-            href="/login"
-            onClick={() => setMenuOpen(false)}
-            className="block rounded-xl bg-blue-600 px-4 py-3 text-center font-semibold text-white hover:bg-blue-700"
-          >
-            Login
-          </Link>
-        </div>
-      )}
     </nav>
   )
 }

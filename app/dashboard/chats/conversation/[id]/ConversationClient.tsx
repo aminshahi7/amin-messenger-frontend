@@ -1,9 +1,17 @@
 "use client";
 
 import { Client, IMessage } from "@stomp/stompjs";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Fragment, FormEvent, useEffect, useRef, useState } from "react";
+import FeedbackBanner from "@/app/components/FeedbackBanner";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 import UserAvatar from "@/app/components/UserAvatar";
+import {
+  IconArrowLeft,
+  IconChatDots,
+  IconCheckCheck,
+  IconSend,
+} from "@/app/components/icons";
 
 type ChatMessage = {
   id: number;
@@ -31,6 +39,36 @@ function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
       new Date(first.createdAt).getTime() - new Date(second.createdAt).getTime()
       || first.id - second.id,
   );
+}
+
+function formatMessageTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function getDayKey(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "unknown";
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+function formatDayLabel(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const thatDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const dayDifference = Math.round((today - thatDay) / 86400000);
+
+  if (dayDifference === 0) return "Today";
+  if (dayDifference === 1) return "Yesterday";
+  return date.toLocaleDateString([], {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 type Props = {
@@ -258,129 +296,206 @@ export default function ConversationClient({ conversationId }: Props) {
     setError("");
   };
 
+  const renderedMessages = messages.map((message, index) => {
+    const dayKey = getDayKey(message.createdAt);
+    const dayLabel = formatDayLabel(message.createdAt);
+    const previousDayKey =
+      index > 0 ? getDayKey(messages[index - 1].createdAt) : null;
+    return {
+      message,
+      dayLabel,
+      showDay: Boolean(dayLabel) && dayKey !== previousDayKey,
+    };
+  });
+
   return (
     <>
-    <main className="mx-auto flex h-[calc(100dvh-9.5rem)] w-full max-w-3xl flex-col p-4">
-      <header className="flex items-center gap-3 border-b border-gray-200 pb-3">
-        <UserAvatar
-          name={contactFirstName || "Chat"}
-          src={contactProfilePictureUrl}
-          className="h-11 w-11"
-        />
-        <div>
-          <h1 className="text-xl font-semibold text-gray-900">
-            {contactFirstName || "Chat"}
-          </h1>
-          <p className="text-sm text-gray-500">
-            {contactOnline === null
-              ? "Loading status …"
-              : contactOnline
-                ? "Online"
-                : "Offline"}
-          </p>
-        </div>
-      </header>
-
-      <section
-        aria-live="polite"
-        aria-label="Messages"
-        className="hide-scrollbar flex-1 space-y-3 overflow-y-auto py-4"
-      >
-        {!loading && messages.length === 0 && (
-          <p className="text-center text-sm text-gray-500">
-            No messages yet. Send the first one.
-          </p>
-        )}
-        {messages.map((message) => {
-          const ownMessage = message.senderEmail === currentUserEmail;
-          return (
-            <div
-              key={message.id}
-              className={`flex w-full items-end gap-2 ${
-                ownMessage ? "justify-end" : "justify-start"
-              }`}
+      <main className="mx-auto flex h-[calc(100dvh-4rem)] w-full max-w-4xl flex-col px-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pt-5">
+        <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-line bg-surface/80 shadow-[var(--shadow-lift)] backdrop-blur-xl">
+          <header className="flex items-center gap-3 border-b border-line bg-surface/60 px-3 py-3 sm:px-5">
+            <Link
+              href="/dashboard"
+              aria-label="Back to chats"
+              className="icon-btn h-9 w-9 shrink-0"
             >
-              {!ownMessage && (
-                <UserAvatar
-                  name={message.senderFirstName}
-                  src={message.senderProfilePictureUrl}
-                  className="h-8 w-8"
-                />
-              )}
-              <article
-                className={`max-w-[80%] rounded-2xl px-4 py-2 ${
-                  ownMessage
-                    ? "border border-blue-100 bg-blue-50 text-gray-900"
-                    : "border border-gray-100 bg-white text-gray-900"
+              <IconArrowLeft className="h-4 w-4" />
+            </Link>
+
+            <span className="relative shrink-0">
+              <UserAvatar
+                name={contactFirstName || "Chat"}
+                src={contactProfilePictureUrl}
+                className="h-11 w-11 text-sm"
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-surface ${
+                  contactOnline ? "bg-success" : "bg-faint"
+                }`}
+              />
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-base font-semibold text-ink">
+                {contactFirstName || "Chat"}
+              </h1>
+              <p
+                className={`flex items-center gap-1.5 text-xs ${
+                  contactOnline ? "font-medium text-success" : "text-muted"
                 }`}
               >
-                <p className="mb-1 text-xs opacity-75">
-                  {ownMessage ? "You" : message.senderFirstName}
-                  {" · "}
-                  {new Date(message.createdAt).toLocaleString()}
-                  {ownMessage && (
-                    <span
-                      aria-label={message.readAt ? "Read" : "Delivered"}
-                      title={message.readAt ? "Read" : "Delivered"}
-                      className={`ml-2 inline-flex align-middle ${
-                        message.readAt ? "text-sky-300" : "text-gray-300"
+                {contactOnline && (
+                  <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-success" />
+                )}
+                {contactOnline === null
+                  ? "Loading status…"
+                  : contactOnline
+                    ? "Online"
+                    : "Offline"}
+              </p>
+            </div>
+
+            {!loading &&
+              (connected ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success/25 bg-success/10 px-2.5 py-1 text-[11px] font-semibold text-success">
+                  <span className="h-1.5 w-1.5 rounded-full bg-success" />
+                  Live
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-warn/25 bg-warn/10 px-2.5 py-1 text-[11px] font-semibold text-warn">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-warn" />
+                  Connecting
+                </span>
+              ))}
+          </header>
+
+          <section
+            aria-live="polite"
+            aria-label="Messages"
+            className="hide-scrollbar flex-1 space-y-3 overflow-y-auto px-4 py-5 sm:px-6"
+          >
+            {!loading && messages.length === 0 && (
+              <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
+                <span className="accent-gradient grid h-14 w-14 place-items-center rounded-2xl text-white shadow-[var(--shadow-glow)]">
+                  <IconChatDots className="h-6 w-6" />
+                </span>
+                <p className="mt-4 text-base font-semibold text-ink">No messages yet</p>
+                <p className="mt-1 max-w-xs text-sm leading-6 text-muted">
+                  Send the first message
+                  {contactFirstName ? ` and say hi to ${contactFirstName}` : ""}.
+                </p>
+              </div>
+            )}
+
+            {renderedMessages.map(({ message, dayLabel, showDay }) => {
+              const ownMessage = message.senderEmail === currentUserEmail;
+
+              return (
+                <Fragment key={message.id}>
+                  {showDay && (
+                    <div className="flex items-center gap-3 py-1">
+                      <span className="h-px flex-1 bg-line" />
+                      <span className="rounded-full border border-line bg-surface-2/80 px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-faint">
+                        {dayLabel}
+                      </span>
+                      <span className="h-px flex-1 bg-line" />
+                    </div>
+                  )}
+
+                  <div
+                    className={`message-enter flex w-full items-end gap-2.5 ${
+                      ownMessage ? "justify-end" : "justify-start"
+                    }`}
+                  >
+                    {!ownMessage && (
+                      <UserAvatar
+                        name={message.senderFirstName}
+                        src={message.senderProfilePictureUrl}
+                        className="h-8 w-8 shrink-0 text-xs"
+                      />
+                    )}
+
+                    <article
+                      className={`max-w-[82%] px-4 py-2.5 shadow-[var(--shadow-soft)] sm:max-w-[74%] ${
+                        ownMessage
+                          ? "accent-gradient rounded-[1.35rem] rounded-br-md text-white shadow-[var(--shadow-glow)]"
+                          : "rounded-[1.35rem] rounded-bl-md border border-line bg-surface text-ink"
                       }`}
                     >
-                      <svg aria-hidden="true" width="17" height="12" viewBox="0 0 17 12" fill="none">
-                        <path d="M1 6.5 4.5 10 11 2.5M6 6.5 9.5 10 16 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                  )}
-                </p>
-                <p className="whitespace-pre-wrap wrap-break-words">{message.content}</p>
-              </article>
-              {ownMessage && (
-                <UserAvatar
-                  name="You"
-                  src={currentUserProfilePictureUrl}
-                  className="h-8 w-8"
-                />
-              )}
+                      <div
+                        className={`mb-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium ${
+                          ownMessage ? "text-white/75" : "text-faint"
+                        }`}
+                      >
+                        <span className="font-semibold">
+                          {ownMessage ? "You" : message.senderFirstName}
+                        </span>
+                        <span aria-hidden="true">&middot;</span>
+                        <time dateTime={message.createdAt}>
+                          {formatMessageTime(message.createdAt)}
+                        </time>
+                        {ownMessage && (
+                          <span
+                            aria-label={message.readAt ? "Read" : "Delivered"}
+                            title={message.readAt ? "Read" : "Delivered"}
+                            className={`ml-1 inline-flex items-center ${
+                              message.readAt ? "text-white" : "text-white/55"
+                            }`}
+                          >
+                            <IconCheckCheck className="h-3.5 w-4" />
+                          </span>
+                        )}
+                      </div>
+                      <p className="whitespace-pre-wrap break-words text-[0.925rem] leading-relaxed">
+                        {message.content}
+                      </p>
+                    </article>
+
+                    {ownMessage && (
+                      <UserAvatar
+                        name="You"
+                        src={currentUserProfilePictureUrl}
+                        className="h-8 w-8 shrink-0 text-xs"
+                      />
+                    )}
+                  </div>
+                </Fragment>
+              );
+            })}
+            <div ref={messagesEndRef} />
+          </section>
+
+          {error && (
+            <div className="px-4 pb-2 sm:px-6">
+              <FeedbackBanner tone="error">{error}</FeedbackBanner>
             </div>
-          );
-        })}
-        <div ref={messagesEndRef} />
-      </section>
+          )}
 
-      {error && <p role="alert" className="pb-2 text-sm text-red-600">{error}</p>}
-
-      <form onSubmit={sendMessage} className="flex gap-2 border-t border-gray-200 pt-3">
-        <input
-          value={content}
-          onChange={(event) => setContent(event.target.value)}
-          maxLength={10000}
-          placeholder="Write a message …"
-          aria-label="Message"
-          className="min-w-0 flex-1 rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none focus:border-blue-500"
-        />
-        <button
-          type="submit"
-          disabled={!connected || !content.trim()}
-          aria-label="Send message"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-5 w-5"
+          <form
+            onSubmit={sendMessage}
+            className="flex items-center gap-2 border-t border-line bg-surface/70 p-3 sm:p-4"
           >
-            <path d="M12 19V5m-7 7 7-7 7 7" />
-          </svg>
-        </button>
-      </form>
-    </main>
-    {loading && <LoadingOverlay />}
+            <input
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+              maxLength={10000}
+              placeholder={connected ? "Write a message…" : "Connecting to chat…"}
+              aria-label="Message"
+              className="field h-12 min-w-0 flex-1 rounded-full pl-5 pr-4"
+            />
+            <button
+              type="submit"
+              disabled={!connected || !content.trim()}
+              aria-label="Send message"
+              title="Send message"
+              className="btn-modern btn-primary-modern h-12 w-12 shrink-0 rounded-full p-0"
+            >
+              <IconSend className="h-5 w-5" />
+            </button>
+          </form>
+        </section>
+      </main>
+      {loading && <LoadingOverlay />}
     </>
   );
 }
-

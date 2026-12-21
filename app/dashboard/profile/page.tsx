@@ -2,10 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import LoadingOverlay from "@/app/components/LoadingOverlay";
+import FeedbackBanner from "@/app/components/FeedbackBanner";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
+import PageHeader from "@/app/components/PageHeader";
 import ProfilePicturePicker from "@/app/components/ProfilePicturePicker";
 import UserAvatar from "@/app/components/UserAvatar";
+import {
+  IconAt,
+  IconCamera,
+  IconMail,
+  IconUser,
+} from "@/app/components/icons";
 
 type Profile = {
   email: string;
@@ -175,111 +182,155 @@ export default function ProfilePage() {
     setFeedback(null);
   };
 
-  if (loading) return <LoadingOverlay />;
-
-  if (!profile) {
+  if (loading) {
     return (
-      <main className="mx-auto max-w-3xl p-6">
-        {feedback && (
-          <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {feedback.message}
-          </p>
-        )}
-      </main>
+      <div className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-6 sm:px-6 sm:pt-8">
+        <div className="mb-8 space-y-3" aria-hidden="true">
+          <div className="skeleton h-3 w-20" />
+          <div className="skeleton h-9 w-56" />
+          <div className="skeleton h-3.5 w-72 max-w-full" />
+        </div>
+        <div
+          className="overflow-hidden rounded-[2rem] border border-line bg-surface/80"
+          aria-hidden="true"
+        >
+          <div className="skeleton h-36 rounded-none" />
+          <div className="grid gap-6 p-6 sm:p-8 lg:grid-cols-2">
+            <div className="space-y-4">
+              <div className="skeleton h-4 w-36" />
+              <div className="skeleton h-12 w-full" />
+              <div className="skeleton h-12 w-full" />
+              <div className="skeleton h-12 w-full" />
+            </div>
+            <div className="space-y-4">
+              <div className="skeleton h-4 w-36" />
+              <div className="skeleton h-44 w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
     );
   }
 
-  const inputClassName =
-    "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
+  if (!profile) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        {feedback && <FeedbackBanner tone="error">{feedback.message}</FeedbackBanner>}
+      </div>
+    );
+  }
 
   return (
-    <main className="min-h-full bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">
-            Account
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Your profile
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Manage your personal details and profile picture.
-          </p>
+    <div className="mx-auto w-full max-w-5xl flex-1 px-4 pb-32 pt-6 sm:px-6 sm:pt-8">
+      <PageHeader
+        eyebrow="Account"
+        title={
+          <>
+            Your <span className="text-gradient">profile</span>
+          </>
+        }
+        description="Manage your personal details and profile picture."
+      />
+
+      {feedback && (
+        <FeedbackBanner tone={feedback.type} className="mb-6">
+          {feedback.message}
+        </FeedbackBanner>
+      )}
+
+      <section className="overflow-hidden rounded-[2rem] border border-line bg-surface/85 shadow-[var(--shadow-lift)] backdrop-blur-xl">
+        {/* Cover */}
+        <div className="accent-gradient relative h-32 overflow-hidden sm:h-40">
+          <span
+            aria-hidden="true"
+            className="pattern-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_left,#000,transparent_75%)]"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/20 blur-3xl"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-24 left-1/4 h-48 w-48 rounded-full bg-fuchsia-200/30 blur-3xl"
+          />
         </div>
 
-        {feedback && (
-          <p
-            role={feedback.type === "error" ? "alert" : "status"}
-            className={`mb-6 rounded-xl border px-4 py-3 text-sm ${
-              feedback.type === "error"
-                ? "border-red-200 bg-red-50 text-red-700"
-                : "border-emerald-200 bg-emerald-50 text-emerald-800"
-            }`}
-          >
-            {feedback.message}
-          </p>
-        )}
-
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-blue-800 px-6 py-7 sm:px-8">
-            <div className="flex items-center gap-4">
+        {/* Identity */}
+        <div className="px-6 sm:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <UserAvatar
                 name={`${profile.firstName} ${profile.lastName}`}
                 src={profile.profilePictureUrl}
-                className="h-16 w-16 border-2 border-white/70 text-xl"
+                className="-mt-10 h-20 w-20 border-4 border-surface text-2xl shadow-[var(--shadow-lift)] sm:-mt-12 sm:h-24 sm:w-24"
               />
-              <div className="min-w-0">
-                <h2 className="truncate text-xl font-semibold text-white">
+              <div className="min-w-0 pb-1">
+                <h2 className="truncate text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                   {profile.firstName} {profile.lastName}
                 </h2>
-                <p className="mt-1 truncate text-sm text-blue-100">
-                  @{profile.username}
+                <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-muted">
+                  <IconAt className="h-3.5 w-3.5 shrink-0 text-accent" />
+                  {profile.username}
                 </p>
               </div>
             </div>
+            <span className="chip mb-1 hidden w-fit sm:inline-flex">
+              <IconMail className="h-3.5 w-3.5 text-accent" />
+              <span className="max-w-56 truncate">{profile.email}</span>
+            </span>
           </div>
+        </div>
 
-          <form onSubmit={handleSubmit}>
-            <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
-              <section aria-labelledby="personal-details-heading">
-                <div className="mb-5">
-                  <h3 id="personal-details-heading" className="text-lg font-semibold text-slate-900">
+        <form onSubmit={handleSubmit}>
+          <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(290px,0.82fr)]">
+            <section aria-labelledby="personal-details-heading">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink">
+                  <IconUser className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3
+                    id="personal-details-heading"
+                    className="text-base font-semibold text-ink"
+                  >
                     Personal details
                   </h3>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-0.5 text-sm text-muted">
                     Update the information associated with your account.
                   </p>
                 </div>
+              </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <label className="block text-sm font-medium text-slate-700">
-                    First name
-                    <input
-                      name="firstName"
-                      autoComplete="given-name"
-                      value={profile.firstName}
-                      onChange={handleChange}
-                      maxLength={100}
-                      required
-                      className={inputClassName}
-                    />
-                  </label>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="block text-sm font-medium text-ink-soft">
+                  First name
+                  <input
+                    name="firstName"
+                    autoComplete="given-name"
+                    value={profile.firstName}
+                    onChange={handleChange}
+                    maxLength={100}
+                    required
+                    className="field mt-2 h-12"
+                  />
+                </label>
 
-                  <label className="block text-sm font-medium text-slate-700">
-                    Last name
-                    <input
-                      name="lastName"
-                      autoComplete="family-name"
-                      value={profile.lastName}
-                      onChange={handleChange}
-                      maxLength={100}
-                      required
-                      className={inputClassName}
-                    />
-                  </label>
+                <label className="block text-sm font-medium text-ink-soft">
+                  Last name
+                  <input
+                    name="lastName"
+                    autoComplete="family-name"
+                    value={profile.lastName}
+                    onChange={handleChange}
+                    maxLength={100}
+                    required
+                    className="field mt-2 h-12"
+                  />
+                </label>
 
-                  <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
-                    Username
+                <label className="block text-sm font-medium text-ink-soft sm:col-span-2">
+                  Username
+                  <div className="relative mt-2">
                     <input
                       name="username"
                       autoComplete="username"
@@ -287,12 +338,15 @@ export default function ProfilePage() {
                       onChange={handleChange}
                       maxLength={100}
                       required
-                      className={inputClassName}
+                      className="field peer h-12 pl-10"
                     />
-                  </label>
+                    <IconAt className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint transition-colors peer-focus:text-accent" />
+                  </div>
+                </label>
 
-                  <label className="block text-sm font-medium text-slate-700 sm:col-span-2">
-                    Email address
+                <label className="block text-sm font-medium text-ink-soft sm:col-span-2">
+                  Email address
+                  <div className="relative mt-2">
                     <input
                       name="email"
                       type="email"
@@ -301,43 +355,62 @@ export default function ProfilePage() {
                       onChange={handleChange}
                       maxLength={254}
                       required
-                      className={inputClassName}
+                      className="field peer h-12 pl-10"
                     />
-                    <span className="mt-2 block text-xs font-normal text-slate-500">
-                      You will stay signed in after changing your email.
-                    </span>
-                  </label>
-                </div>
-              </section>
+                    <IconMail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint transition-colors peer-focus:text-accent" />
+                  </div>
+                  <span className="mt-2 block text-xs font-normal text-muted">
+                    You will stay signed in after changing your email.
+                  </span>
+                </label>
+              </div>
+            </section>
 
-              <section aria-labelledby="profile-picture-heading">
-                <div className="mb-5">
-                  <h3 id="profile-picture-heading" className="text-lg font-semibold text-slate-900">
+            <section aria-labelledby="profile-picture-heading">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink">
+                  <IconCamera className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3
+                    id="profile-picture-heading"
+                    className="text-base font-semibold text-ink"
+                  >
                     Profile picture
                   </h3>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-0.5 text-sm text-muted">
                     Choose a new image and apply a square crop before saving.
                   </p>
                 </div>
+              </div>
 
-                <div className="rounded-2xl bg-slate-900 p-4 sm:p-5">
-                  <ProfilePicturePicker
-                    key={picturePickerVersion}
-                    onChange={setProfilePicture}
-                  />
-                </div>
-                <p className="mt-3 text-xs leading-5 text-slate-500">
-                  JPEG, PNG, or WebP, up to 5 MB. Your previous Cloudinary image is removed when the new one is saved.
-                </p>
-              </section>
-            </div>
+              <div className="rounded-2xl border border-line bg-surface-2/60 p-4 sm:p-5">
+                <ProfilePicturePicker
+                  key={picturePickerVersion}
+                  onChange={setProfilePicture}
+                />
+              </div>
+              <p className="mt-3 text-xs leading-5 text-muted">
+                JPEG, PNG, or WebP, up to 5 MB. Your previous Cloudinary image is removed
+                when the new one is saved.
+              </p>
+            </section>
+          </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-5 sm:flex-row sm:justify-end sm:px-8">
+          <div className="flex flex-col-reverse gap-3 border-t border-line bg-surface-2/60 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p className="flex items-center gap-2 text-xs font-medium text-muted">
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${hasChanges ? "bg-warn" : "bg-success"}`}
+              />
+              {hasChanges ? "You have unsaved changes" : "Everything is up to date"}
+            </p>
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={discardChanges}
                 disabled={!hasChanges || isSaving}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-modern btn-ghost-modern h-11 px-5"
               >
                 Discard changes
               </button>
@@ -345,15 +418,15 @@ export default function ProfilePage() {
                 type="submit"
                 disabled={!hasChanges || isSaving}
                 aria-busy={isSaving}
-                className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-modern btn-primary-modern h-11 px-6"
               >
                 {isSaving && <LoadingSpinner size="sm" className="text-white" />}
                 {isSaving ? "Saving changes…" : "Save changes"}
               </button>
             </div>
-          </form>
-        </section>
-      </div>
-    </main>
+          </div>
+        </form>
+      </section>
+    </div>
   );
 }

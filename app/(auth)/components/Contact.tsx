@@ -1,7 +1,9 @@
+"use client";
+
 import { useState } from "react";
 import LoadingSpinner from "@/app/components/LoadingSpinner";
-import LoadingOverlay from "@/app/components/LoadingOverlay";
 import UserAvatar from "@/app/components/UserAvatar";
+import { IconArrowRight, IconTrash } from "@/app/components/icons";
 
 type ContactProps = {
   id: number;
@@ -54,52 +56,49 @@ export default function Contact({
       setIsDeleting(false);
     }
   };
-  return (
-    <>
-    <main onClick={onClick} data-contact-id={id}>
-      <div className="bg-blue-500 cursor-pointer hover:bg-blue-50 mx-auto mt-4 flex w-full max-w-xs items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm transition-all duration-200 hover:border-blue-300 hover:shadow-md">
-        <UserAvatar name={firstName} src={profilePictureUrl} />
 
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold text-gray-800">
-            {firstName}
-          </h2>
-          <p className="truncate text-xs text-gray-500">{email}</p>
-        </div>
-        <button
-          disabled={isDeleting}
-          onClick={(event) => {
-            event.stopPropagation();
-            void handleDelete(email);
-          }}
-          className="shrink-0 rounded-lg p-2 text-gray-400 transition-colors hover:bg-red-100 hover:text-red-600 disabled:cursor-not-allowed"
-          title={isDeleting ? "Deleting contact" : "Delete contact"}
-        >
-          {isDeleting ? (
-            <LoadingSpinner
-              size="sm"
-              className="text-red-600"
-            />
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.8}
-              stroke="currentColor"
-              className="h-5 w-5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 7h12m-10 0V5h8v2m-9 0 1 13h8l1-13M10 11v5m4-5v5"
-              />
-            </svg>
-          )}
-        </button>
+  return (
+    <article
+      onClick={onClick}
+      data-contact-id={id}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      className="group relative flex cursor-pointer items-center gap-3.5 rounded-2xl border border-line bg-surface/80 p-4 text-left shadow-[var(--shadow-soft)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/35 hover:bg-surface hover:shadow-[var(--shadow-lift)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+    >
+      <UserAvatar name={firstName} src={profilePictureUrl} className="h-12 w-12 text-base" />
+
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate text-[0.95rem] font-semibold text-ink">{firstName}</h2>
+        <p className="truncate text-xs text-muted">{email}</p>
+        <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-accent-ink opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100">
+          Message
+          <IconArrowRight className="h-3 w-3" />
+        </span>
       </div>
-    </main>
-    {isDeleting && <LoadingOverlay />}
-    </>
+
+      <button
+        type="button"
+        disabled={isDeleting}
+        onClick={(event) => {
+          event.stopPropagation();
+          void handleDelete(email);
+        }}
+        aria-label={isDeleting ? "Deleting contact" : `Delete ${firstName}`}
+        title={isDeleting ? "Deleting contact" : "Delete contact"}
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-faint transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/40 disabled:cursor-not-allowed"
+      >
+        {isDeleting ? (
+          <LoadingSpinner size="sm" className="text-danger" />
+        ) : (
+          <IconTrash className="h-4 w-4" />
+        )}
+      </button>
+    </article>
   );
 }

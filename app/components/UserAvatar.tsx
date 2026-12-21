@@ -9,6 +9,25 @@ type UserAvatarProps = {
   className?: string;
 };
 
+const avatarGradients = [
+  "from-indigo-500 to-violet-500",
+  "from-sky-500 to-indigo-500",
+  "from-fuchsia-500 to-pink-500",
+  "from-emerald-500 to-teal-500",
+  "from-amber-500 to-orange-500",
+  "from-rose-500 to-red-500",
+  "from-violet-500 to-fuchsia-500",
+  "from-cyan-500 to-sky-500",
+];
+
+function gradientFor(name: string) {
+  let hash = 0;
+  for (let index = 0; index < name.length; index += 1) {
+    hash = (hash * 31 + name.charCodeAt(index)) >>> 0;
+  }
+  return avatarGradients[hash % avatarGradients.length];
+}
+
 export default function UserAvatar({
   name,
   src,
@@ -22,14 +41,14 @@ export default function UserAvatar({
     <span
       role="img"
       aria-label={`${name} profile picture`}
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-sm font-bold text-blue-700 ${className}`}
+      className={`avatar bg-gradient-to-br ${gradientFor(name)} shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] ${className}`}
     >
       {src && failedSrc !== src ? (
         <Image
           src={src}
           alt=""
           fill
-          sizes="48px"
+          sizes="96px"
           unoptimized
           onError={() => setFailedSrc(src)}
           className="object-cover"

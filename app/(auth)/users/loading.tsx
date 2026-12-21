@@ -1,9 +1,10 @@
-
 export default function Loading() {
   return (
-    <div className="flex flex-col min-h-screen items-center justify-center">
-      <div className="h-30 w-30 animate-spin rounded-full border-4 border-gray-300 border-t-blue-600"></div>
-      <h1 className="p-4">Loading</h1>
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-4 py-24">
+      <span role="status" aria-label="Loading" className="spinner-ring h-10 w-10 border-4 text-accent" />
+      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-muted">
+        Loading
+      </p>
     </div>
   );
 }

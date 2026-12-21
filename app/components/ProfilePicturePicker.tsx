@@ -3,6 +3,12 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent } from "react";
+import {
+  IconAlert,
+  IconCheck,
+  IconCheckCircle,
+  IconImage,
+} from "@/app/components/icons";
 
 type ProfilePicturePickerProps = {
   onChange: (picture: File | null) => void;
@@ -206,23 +212,46 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
   const baseScale = getBaseScale();
 
   return (
-    <div className="space-y-3">
-      <label htmlFor="profilePicture" className="text-sm font-medium text-slate-300">
-        Profile picture (optional)
-      </label>
-      <input
-        ref={inputRef}
-        id="profilePicture"
-        type="file"
-        accept="image/png, image/jpeg, image/webp"
-        onChange={handleFileChange}
-        className="w-full cursor-pointer rounded-xl border border-slate-700 bg-slate-800/70 text-sm text-slate-300 file:mr-4 file:border-0 file:bg-blue-600 file:px-4 file:py-3 file:font-semibold file:text-white hover:file:bg-blue-500"
-      />
+    <div className="space-y-3.5">
+      <div>
+        <label
+          htmlFor="profilePicture"
+          className="mb-2 block text-sm font-medium text-ink-soft"
+        >
+          Profile picture <span className="font-normal text-faint">(optional)</span>
+        </label>
+        <label
+          htmlFor="profilePicture"
+          className="group flex cursor-pointer items-center gap-3.5 rounded-2xl border border-dashed border-line-strong bg-surface/70 p-3.5 transition-all duration-200 hover:border-accent/60 hover:bg-surface focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/15"
+        >
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-ink transition-transform duration-200 group-hover:scale-105">
+            <IconImage className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-ink">
+              {imageUrl ? "Choose a different image" : "Upload an image"}
+            </span>
+            <span className="mt-0.5 block text-xs text-muted">
+              PNG, JPEG or WebP &middot; up to 5 MB
+            </span>
+          </span>
+          <span className="chip hidden sm:inline-flex">Browse</span>
+          <input
+            ref={inputRef}
+            id="profilePicture"
+            type="file"
+            accept="image/png, image/jpeg, image/webp"
+            onChange={handleFileChange}
+            className="sr-only"
+          />
+        </label>
+      </div>
 
       {imageUrl && (
-        <div className="space-y-3">
-          <p className="text-xs text-slate-400">
-            Drag the image inside the square and adjust the crop with the slider.
+        <div className="animate-pop space-y-4 rounded-2xl border border-line bg-surface-2/70 p-4">
+          <p className="text-xs leading-5 text-muted">
+            Drag the image inside the square and fine-tune the framing with the zoom
+            slider.
           </p>
           <div
             role="group"
@@ -231,7 +260,7 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className="relative mx-auto h-64 w-64 touch-none overflow-hidden rounded-xl bg-slate-800 ring-2 ring-blue-400"
+            className="relative mx-auto h-64 w-64 touch-none overflow-hidden rounded-[1.5rem] bg-[#0b1020] ring-2 ring-accent/70 ring-offset-2 ring-offset-surface-2"
             style={{ cursor: imageSize ? "grab" : "wait" }}
           >
             {imageSize && (
@@ -254,9 +283,14 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
                 }}
               />
             )}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-3 rounded-2xl border border-white/35"
+            />
           </div>
-          <label className="block text-xs text-slate-300">
-            Zoom
+
+          <label className="flex items-center gap-3 text-xs font-medium text-muted">
+            <span className="shrink-0">Zoom</span>
             <input
               type="range"
               min="1"
@@ -265,35 +299,53 @@ export default function ProfilePicturePicker({ onChange }: ProfilePicturePickerP
               value={zoom}
               onChange={handleZoomChange}
               disabled={!imageSize}
-              className="mt-2 block w-full accent-blue-500"
+              className="h-1.5 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             />
+            <span className="w-10 shrink-0 text-right font-mono text-[11px] text-ink-soft">
+              {zoom.toFixed(2)}&times;
+            </span>
           </label>
+
           <div className="flex gap-2">
             <button
               type="button"
               onClick={applyCrop}
               disabled={!imageSize}
-              className="flex-1 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+              className="btn-modern btn-primary-modern h-10 flex-1 px-3 text-xs sm:text-sm"
             >
+              <IconCheck className="h-4 w-4" />
               Apply square crop
             </button>
             <button
               type="button"
               onClick={clearImage}
-              className="rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800"
+              className="btn-modern btn-ghost-modern h-10 px-4 text-xs sm:text-sm"
             >
               Remove
             </button>
           </div>
+
           {cropApplied && (
-            <p className="text-xs text-green-300" role="status">
-              Profile picture selected.
+            <p
+              className="flex items-center gap-1.5 text-xs font-medium text-success"
+              role="status"
+            >
+              <IconCheckCircle className="h-4 w-4 shrink-0" />
+              Profile picture selected and cropped.
             </p>
           )}
         </div>
       )}
 
-      {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 px-3 py-2 text-xs font-medium text-danger"
+        >
+          <IconAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          {error}
+        </p>
+      )}
     </div>
   );
 }
